@@ -108,7 +108,7 @@
   // ---------- Ficha y pedido ----------
   const sheet = $("#sheet");
   const form = $("#form");
-  const estado = { m: null, corte: null, talla: null, cant: 1 };
+  const estado = { m: null, corte: null, color: null, talla: null, cant: 1 };
   const cortes = T.cortes?.length ? T.cortes : [{ id: "camiseta", nombre: "Camiseta", extra: 0 }];
   const tallas = T.tallas?.length ? T.tallas : ["S", "M", "L", "XL"];
   const maxCant = T.cantidadMaxima || 20;
@@ -143,6 +143,7 @@
     estado.m = m;
     estado.corte = cortes[0].id;
     estado.talla = null;
+    estado.color = null;
     estado.cant = 1;
     $("#p-col").textContent = `Colección ${m.col.nombre}`;
     $("#p-nombre").textContent = m.nombre;
@@ -176,6 +177,9 @@
     marcar();
 
     opciones($("#o-corte"), cortes, estado.corte, (id) => { estado.corte = id; resumen(); });
+    const colores = m.colores || [];
+    $("#f-color").hidden = !colores.length;
+    opciones($("#o-color"), colores.map((c) => ({ id: c, nombre: c })), null, (id) => { estado.color = id; $("#error").textContent = ""; });
     opciones($("#o-talla"), tallas.map((t) => ({ id: t, nombre: t })), null, (id) => { estado.talla = id; $("#error").textContent = ""; resumen(); });
     resumen();
     if (!sheet.open) sheet.showModal();
@@ -205,6 +209,7 @@
     const datos = { nombre: f.nombre.value.trim(), telefono: f.telefono.value.trim(), direccion: f.direccion.value.trim(), notas: f.notas.value.trim() };
     [f.nombre, f.telefono, f.direccion].forEach((i) => i.classList.toggle("is-bad", !i.value.trim()));
     const faltan = [];
+    if (estado.m.colores?.length && !estado.color) faltan.push("el color");
     if (!estado.talla) faltan.push("la talla");
     if (!datos.nombre) faltan.push("tu nombre");
     if (!datos.telefono) faltan.push("tu teléfono");
@@ -228,6 +233,7 @@
       `*Modelo:* ${m.nombre}`,
       `*Colección:* ${m.col.nombre}`,
       `*Corte:* ${corte.nombre}`,
+      estado.color ? `*Color:* ${estado.color}` : null,
       `*Talla:* ${estado.talla}`,
       `*Cantidad:* ${estado.cant}`,
       `*Total:* ${fmt(precioUnit() * estado.cant)} (sin envío)`,

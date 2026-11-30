@@ -11,6 +11,7 @@
    - fotos: la primera es la portada. Pon las fotos en img/productos/.
            vista: "Frente", "Espalda" o "Modelo" (fotos con modelo, las que quieras).
            Usa la versión "-sm.jpg" para la miniatura si la tienes.
+   - colores: opcional. Si la prenda viene en varios colores, el cliente elige uno.
    - proximamente: true muestra el cuadro como "Próximo drop" (sin modelos).
    ========================================================= */
 window.COLECCIONES = [
@@ -69,6 +70,93 @@ window.COLECCIONES = [
         fotos: [
           { vista: "Frente", src: "img/productos/rosa-vicecity-frente.jpg" },
           { vista: "Espalda", src: "img/productos/rosa-vicecity-espalda.jpg" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "chaja-sport",
+    nombre: "Chaja Sport",
+    descripcion: "Fútbol de la vieja y la nueva escuela: Maradona, Ronaldinho y Haaland.",
+    portada: "img/productos/maradona-mindset-frente.jpg",
+    modelos: [
+      {
+        id: "maradona-mindset",
+        nombre: "Maradona Mindset · Negra",
+        precio: 25,
+        color: "Negro",
+        fotos: [
+          { vista: "Frente", src: "img/productos/maradona-mindset-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/maradona-espalda.jpg" },
+        ],
+      },
+      {
+        id: "maradona-clasica",
+        nombre: "Maradona Clásica · Negra",
+        precio: 25,
+        color: "Negro",
+        fotos: [
+          { vista: "Frente", src: "img/productos/maradona-1961-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/maradona-espalda.jpg" },
+        ],
+      },
+      {
+        id: "ronaldinho",
+        nombre: "Ronaldinho Firma",
+        precio: 25,
+        color: "Azul marino, negro o verde",
+        colores: ["Azul marino", "Negro", "Verde"],
+        fotos: [
+          { vista: "Frente", src: "img/productos/ronaldinho-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/ronaldinho-espalda.jpg" },
+        ],
+      },
+      {
+        id: "haaland-9",
+        nombre: "Haaland 9 · Negra",
+        precio: 25,
+        color: "Negro",
+        fotos: [
+          { vista: "Frente", src: "img/productos/haaland-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/haaland-espalda.jpg" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "para-las-girls",
+    nombre: "Para las Girls",
+    descripcion: "Marie y los Ositos cariñositos, para las que se visten bonito.",
+    portada: "img/productos/marie-espalda.jpg",
+    modelos: [
+      {
+        id: "marie-cutest-girl",
+        nombre: "Marie Cutest Girl · Blanca",
+        precio: 25,
+        color: "Blanco",
+        fotos: [
+          { vista: "Frente", src: "img/productos/marie-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/marie-espalda.jpg" },
+        ],
+      },
+      {
+        id: "ositos-dont-bother-negra",
+        nombre: "Osito Don't Bother · Negra",
+        precio: 25,
+        color: "Negro",
+        fotos: [
+          { vista: "Frente", src: "img/productos/ositos-negra-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/ositos-negra-espalda.jpg" },
+        ],
+      },
+      {
+        id: "ositos-dont-bother-blanca",
+        nombre: "Osito Don't Bother · Blanca",
+        precio: 25,
+        color: "Blanco",
+        fotos: [
+          { vista: "Frente", src: "img/productos/ositos-blanca-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/ositos-blanca-espalda.jpg" },
         ],
       },
     ],
