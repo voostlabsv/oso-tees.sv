@@ -17,8 +17,10 @@ window.TIENDA = {
 
   // Cortes disponibles. "extra" suma al precio de la prenda (0 = mismo precio).
   cortes: [
-    { id: "camiseta", nombre: "Camiseta", extra: 0 },
+    { id: "oversize", nombre: "Oversize", extra: 0 },
+    { id: "regular", nombre: "Regular", extra: 0 },
     { id: "tank", nombre: "Tank top", extra: 0 },
+    { id: "crop", nombre: "Crop top", extra: 0 },
   ],
 
   tallas: ["S", "M", "L", "XL", "XXL"],

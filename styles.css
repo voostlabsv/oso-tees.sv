@@ -146,7 +146,9 @@ button { font: inherit; color: inherit; }
 .gallery { position: sticky; top: 0; align-self: start; background: #e3e6e6; }
 .gallery__track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .gallery__track::-webkit-scrollbar { display: none; }
-.gallery__track img { flex: 0 0 100%; width: 100%; aspect-ratio: 1; object-fit: cover; scroll-snap-align: start; }
+.gallery__track img { flex: 0 0 100%; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; scroll-snap-align: start; }
+.gallery__count { position: absolute; top: 16px; left: 16px; background: rgb(255 251 222 / .9); padding: 4px 10px; border-radius: 99px; font-size: 13px; font-weight: 600; }
+.gallery__count[hidden] { display: none; }
 .gallery__tabs { position: absolute; left: 50%; bottom: 16px; translate: -50% 0; display: flex; gap: 4px; padding: 4px; background: rgb(255 251 222 / .9); border-radius: 99px; backdrop-filter: blur(6px); }
 .gallery__tabs button { border: 0; background: transparent; padding: 8px 16px; min-height: 36px; border-radius: 99px; font-weight: 600; font-size: 14px; cursor: pointer; }
 .gallery__tabs button[aria-selected="true"] { background: var(--verde); color: var(--crema); }

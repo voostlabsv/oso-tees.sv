@@ -9,6 +9,7 @@
          tusitio.vercel.app/#gta-vi        → abre la colección
          tusitio.vercel.app/#negra-vi      → abre el modelo
    - fotos: la primera es la portada. Pon las fotos en img/productos/.
+           vista: "Frente", "Espalda" o "Modelo" (fotos con modelo, las que quieras).
            Usa la versión "-sm.jpg" para la miniatura si la tienes.
    - proximamente: true muestra el cuadro como "Próximo drop" (sin modelos).
    ========================================================= */
@@ -47,6 +48,7 @@ window.COLECCIONES = [
         fotos: [
           { vista: "Frente", src: "img/productos/blanca-leonida-frente.jpg" },
           { vista: "Espalda", src: "img/productos/blanca-leonida-espalda.jpg" },
+          { vista: "Modelo", src: "img/productos/blanca-leonida-modelo-1.jpg" },
         ],
       },
       {

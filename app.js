@@ -134,7 +134,7 @@
   function resumen() {
     const corte = cortes.find((c) => c.id === estado.corte);
     $("#cant").textContent = estado.cant;
-    $("#corte-nota").hidden = estado.corte === "camiseta";
+    $("#corte-nota").hidden = ["oversize", "regular", "camiseta"].includes(estado.corte);
     $("#resumen").innerHTML = `
       <div><span>${esc(corte?.nombre || "")} · Talla ${esc(estado.talla || "—")}</span><span>${estado.cant} × ${fmt(precioUnit())}</span></div>
       <div class="total"><span>Total</span><span>${fmt(precioUnit() * estado.cant)}</span></div>`;
@@ -154,18 +154,28 @@
     const fotos = m.fotos || [];
     const track = $("#g-track");
     track.innerHTML = fotos.map((f) => `<img src="${esc(f.src)}" alt="${esc(m.nombre)}, ${esc(f.vista)}">`).join("");
+    // Una pestaña por vista (Frente, Espalda, Modelo...). Cada una salta a su primera foto.
+    const vistas = [];
+    fotos.forEach((f, i) => { if (!vistas.some((v) => v.vista === f.vista)) vistas.push({ vista: f.vista, i }); });
     const tabs = $("#g-tabs");
-    tabs.hidden = fotos.length < 2;
-    tabs.innerHTML = fotos.map((f, i) => `<button type="button" role="tab" aria-selected="${i === 0}" data-i="${i}">${esc(f.vista)}</button>`).join("");
+    tabs.hidden = vistas.length < 2;
+    tabs.innerHTML = vistas.map((v, k) => `<button type="button" role="tab" aria-selected="${k === 0}" data-i="${v.i}">${esc(v.vista)}</button>`).join("");
     tabs.onclick = (e) => {
       const b = e.target.closest("button");
       if (b) track.scrollTo({ left: track.clientWidth * +b.dataset.i, behavior: reduce ? "auto" : "smooth" });
     };
-    track.onscroll = () => {
-      const i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
-      tabs.querySelectorAll("button").forEach((b) => b.setAttribute("aria-selected", +b.dataset.i === i));
+    const contador = $("#g-count");
+    const marcar = () => {
+      const i = Math.min(fotos.length - 1, Math.round(track.scrollLeft / Math.max(1, track.clientWidth)));
+      const vista = fotos[i]?.vista;
+      tabs.querySelectorAll("button").forEach((b) => b.setAttribute("aria-selected", b.textContent === vista));
+      const grupo = fotos.filter((f) => f.vista === vista);
+      contador.hidden = grupo.length < 2;
+      contador.textContent = `${grupo.indexOf(fotos[i]) + 1} / ${grupo.length}`;
     };
+    track.onscroll = marcar;
     track.scrollLeft = 0;
+    marcar();
 
     opciones($("#o-corte"), cortes, estado.corte, (id) => { estado.corte = id; resumen(); });
     opciones($("#o-talla"), tallas.map((t) => ({ id: t, nombre: t })), null, (id) => { estado.talla = id; $("#error").textContent = ""; resumen(); });
