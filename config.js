@@ -4,7 +4,7 @@
    ========================================================= */
 window.TIENDA = {
   marca: "Oso Tees",
-  lema: "Relax con estilo.",
+  lema: "Fresh & Chill",
 
   // WhatsApp que recibe los pedidos: código de país + número, solo dígitos.
   // Ejemplo El Salvador: "50370001234"
