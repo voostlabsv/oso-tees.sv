@@ -49,8 +49,6 @@
   };
   let visto = false;
   try { visto = sessionStorage.getItem("intro") === "1"; } catch {}
-  if (reduce || visto) { intro.style.transition = "none"; endIntro(); }
-  else { setTimeout(endIntro, 1900); intro.addEventListener("click", endIntro); }
 
   // ---------- Nav sólida al bajar ----------
   const nav = $("#nav");
@@ -260,4 +258,8 @@
     }
   }
   addEventListener("hashchange", route);
+
+  // Arranca la intro al final, cuando todo lo anterior ya existe.
+  if (reduce || visto) { intro.style.transition = "none"; endIntro(); }
+  else { setTimeout(endIntro, 1900); intro.addEventListener("click", endIntro); }
 }
