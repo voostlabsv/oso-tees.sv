@@ -106,7 +106,7 @@ window.COLECCIONES = [
     id: "fuchibol",
     nombre: "Fuchibol",
     descripcion: "Cracks de la vieja y la nueva escuela: la magia de Ronaldinho y los goles de Haaland.",
-    portada: "img/productos/ronaldinho-frente.jpg",
+    portada: "img/productos/ronaldinho-negra-espalda.jpg",
     modelos: [
       {
         id: "ronaldinho",
