@@ -75,9 +75,9 @@ window.COLECCIONES = [
     ],
   },
   {
-    id: "chaja-sport",
-    nombre: "Chaja Sport",
-    descripcion: "Fútbol de la vieja y la nueva escuela: Maradona, Ronaldinho y Haaland.",
+    id: "maradona",
+    nombre: "Maradona",
+    descripcion: "El Diez, el barrilete cósmico. Dos homenajes para llevar a Diego en el pecho.",
     portada: "img/productos/maradona-mindset-frente.jpg",
     modelos: [
       {
@@ -100,6 +100,14 @@ window.COLECCIONES = [
           { vista: "Espalda", src: "img/productos/maradona-espalda.jpg" },
         ],
       },
+    ],
+  },
+  {
+    id: "fuchibol",
+    nombre: "Fuchibol",
+    descripcion: "Cracks de la vieja y la nueva escuela: la magia de Ronaldinho y los goles de Haaland.",
+    portada: "img/productos/ronaldinho-frente.jpg",
+    modelos: [
       {
         id: "ronaldinho",
         nombre: "Ronaldinho Firma",
