@@ -115,8 +115,10 @@ window.COLECCIONES = [
         color: "Azul marino, negro o verde",
         colores: ["Azul marino", "Negro", "Verde"],
         fotos: [
-          { vista: "Frente", src: "img/productos/ronaldinho-frente.jpg" },
-          { vista: "Espalda", src: "img/productos/ronaldinho-espalda.jpg" },
+          { vista: "Frente", src: "img/productos/ronaldinho-negra-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/ronaldinho-negra-espalda.jpg" },
+          { vista: "Colores", src: "img/productos/ronaldinho-frente.jpg" },
+          { vista: "Colores", src: "img/productos/ronaldinho-espalda.jpg" },
         ],
       },
       {
