@@ -132,6 +132,44 @@ window.COLECCIONES = [
     ],
   },
   {
+    id: "barca",
+    nombre: "Barça",
+    descripcion: "Para los culés: estampillas blaugranas, \"Thank God I'm not Madridista\" y el Barça en letras góticas.",
+    portada: "img/productos/barca-azul-espalda.jpg",
+    modelos: [
+      {
+        id: "barca-negra",
+        nombre: "Not Madridista · Negra",
+        precio: 25,
+        color: "Negro",
+        fotos: [
+          { vista: "Espalda", src: "img/productos/barca-negra-espalda.jpg" },
+          { vista: "Frente", src: "img/productos/barca-negra-frente.jpg" },
+        ],
+      },
+      {
+        id: "barca-azul",
+        nombre: "Not Madridista · Azul",
+        precio: 25,
+        color: "Azul marino",
+        fotos: [
+          { vista: "Espalda", src: "img/productos/barca-azul-espalda.jpg" },
+          { vista: "Frente", src: "img/productos/barca-azul-frente.jpg" },
+        ],
+      },
+      {
+        id: "barca-crema",
+        nombre: "Barça Gótica · Crema",
+        precio: 25,
+        color: "Crema",
+        fotos: [
+          { vista: "Frente", src: "img/productos/barca-crema-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/barca-crema-espalda.jpg" },
+        ],
+      },
+    ],
+  },
+  {
     id: "freshh",
     nombre: "Freshh",
     descripcion: "Básicos con onda para salir a correr, a surfear o a pasear. Fresh & chill.",
