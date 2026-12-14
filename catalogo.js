@@ -132,9 +132,47 @@ window.COLECCIONES = [
     ],
   },
   {
+    id: "freshh",
+    nombre: "Freshh",
+    descripcion: "Básicos con onda para salir a correr, a surfear o a pasear. Fresh & chill.",
+    portada: "img/productos/nb-sportsclub-espalda.jpg",
+    modelos: [
+      {
+        id: "nb-runners",
+        nombre: "Runners · Blanca",
+        precio: 25,
+        color: "Blanco",
+        fotos: [
+          { vista: "Frente", src: "img/productos/nb-runners-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/nb-runners-espalda.jpg" },
+        ],
+      },
+      {
+        id: "nb-sports-club",
+        nombre: "Sports Club · Blanca",
+        precio: 25,
+        color: "Blanco",
+        fotos: [
+          { vista: "Frente", src: "img/productos/nb-sportsclub-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/nb-sportsclub-espalda.jpg" },
+        ],
+      },
+      {
+        id: "desierto-1949",
+        nombre: "Desierto 1949 · Crema",
+        precio: 25,
+        color: "Crema",
+        fotos: [
+          { vista: "Frente", src: "img/productos/adidas-desierto-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/adidas-desierto-espalda.jpg" },
+        ],
+      },
+    ],
+  },
+  {
     id: "para-las-girls",
     nombre: "Para las Girls",
-    descripcion: "Marie y los Ositos cariñositos, para las que se visten bonito.",
+    descripcion: "Marie, Snoopy y los Ositos cariñositos, para las que se visten bonito.",
     portada: "img/productos/marie-espalda.jpg",
     modelos: [
       {
@@ -165,6 +203,16 @@ window.COLECCIONES = [
         fotos: [
           { vista: "Frente", src: "img/productos/ositos-blanca-frente.jpg" },
           { vista: "Espalda", src: "img/productos/ositos-blanca-espalda.jpg" },
+        ],
+      },
+      {
+        id: "snoopy-1949",
+        nombre: "Snoopy 1949 · Crema",
+        precio: 25,
+        color: "Crema",
+        fotos: [
+          { vista: "Frente", src: "img/productos/snoopy-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/snoopy-espalda.jpg" },
         ],
       },
     ],
