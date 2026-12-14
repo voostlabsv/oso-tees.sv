@@ -172,6 +172,64 @@ window.COLECCIONES = [
     ],
   },
   {
+    id: "sport",
+    nombre: "Sport",
+    descripcion: "Estilo deportivo de toda la vida: el clásico 1949 en cuatro colores y el \"Yesterday you said tomorrow\".",
+    portada: "img/productos/sport-tomorrow-negra-espalda.jpg",
+    modelos: [
+      {
+        id: "sport-tomorrow-negra",
+        nombre: "Tomorrow · Negra",
+        precio: 25,
+        color: "Negro",
+        fotos: [
+          { vista: "Espalda", src: "img/productos/sport-tomorrow-negra-espalda.jpg" },
+          { vista: "Frente", src: "img/productos/sport-tomorrow-negra-frente.jpg" },
+        ],
+      },
+      {
+        id: "sport-1949-negra",
+        nombre: "Clásica 1949 · Negra",
+        precio: 25,
+        color: "Negro",
+        fotos: [
+          { vista: "Frente", src: "img/productos/sport-1949-negra-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/sport-1949-negra-espalda.jpg" },
+        ],
+      },
+      {
+        id: "sport-1949-verde",
+        nombre: "Clásica 1949 · Verde",
+        precio: 25,
+        color: "Verde",
+        fotos: [
+          { vista: "Frente", src: "img/productos/sport-1949-verde-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/sport-1949-verde-espalda.jpg" },
+        ],
+      },
+      {
+        id: "sport-1949-cafe",
+        nombre: "Clásica 1949 · Café",
+        precio: 25,
+        color: "Café",
+        fotos: [
+          { vista: "Frente", src: "img/productos/sport-1949-cafe-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/sport-1949-cafe-espalda.jpg" },
+        ],
+      },
+      {
+        id: "sport-1949-menta",
+        nombre: "Clásica 1949 · Menta",
+        precio: 25,
+        color: "Verde menta",
+        fotos: [
+          { vista: "Frente", src: "img/productos/sport-1949-menta-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/sport-1949-menta-espalda.jpg" },
+        ],
+      },
+    ],
+  },
+  {
     id: "freshh",
     nombre: "Freshh",
     descripcion: "Básicos con onda para salir a correr, a surfear o a pasear. Fresh & chill.",
