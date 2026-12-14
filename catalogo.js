@@ -77,7 +77,7 @@ window.COLECCIONES = [
   {
     id: "maradona",
     nombre: "Maradona",
-    descripcion: "El Diez, el barrilete cósmico. Dos homenajes para llevar a Diego en el pecho.",
+    descripcion: "El Diez, el barrilete cósmico. Tres homenajes para llevar a Diego con vos.",
     portada: "img/productos/maradona-mindset-frente.jpg",
     modelos: [
       {
@@ -98,6 +98,16 @@ window.COLECCIONES = [
         fotos: [
           { vista: "Frente", src: "img/productos/maradona-1961-frente.jpg" },
           { vista: "Espalda", src: "img/productos/maradona-espalda.jpg" },
+        ],
+      },
+      {
+        id: "maradona-zagreb",
+        nombre: "Maradona Zagreb 1994 · Negra",
+        precio: 25,
+        color: "Negro",
+        fotos: [
+          { vista: "Espalda", src: "img/productos/maradona-zagreb-espalda.jpg" },
+          { vista: "Frente", src: "img/productos/maradona-zagreb-frente.jpg" },
         ],
       },
     ],
