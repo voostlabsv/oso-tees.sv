@@ -11,6 +11,19 @@
     catch { return "$" + n; }
   };
   const sm = (src) => src.replace(/\.jpg$/i, "-sm.jpg");
+
+  // ---------- Precios por corte y talla (config.js → cortes[].precios) ----------
+  const listaCortes = T.cortes?.length ? T.cortes : [{ id: "camiseta", nombre: "Camiseta", extra: 0 }];
+  const tablaDe = (corte) => corte?.precios || listaCortes.find((c) => c.id === corte?.comoPrecio)?.precios || null;
+  // Sin talla elegida: el precio más bajo de ese corte.
+  function precioDe(corteId, talla, m) {
+    const corte = listaCortes.find((c) => c.id === corteId) || listaCortes[0];
+    const tabla = tablaDe(corte);
+    if (!tabla) return (m?.precio || 0) + (corte?.extra || 0);
+    if (talla && tabla[talla] != null) return tabla[talla];
+    return Math.min(...Object.values(tabla));
+  }
+  const precioDesde = (m) => Math.min(...listaCortes.map((c) => precioDe(c.id, null, m)));
   const store = {
     get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
@@ -116,7 +129,7 @@
             ${b ? `<img src="${esc(sm(b.src))}" alt="${esc(m.nombre)}, ${esc(b.vista)}" loading="lazy">` : ""}
             ${b ? `<span class="card__flip">Frente / Espalda</span>` : a ? `<span class="card__flip">${esc(a.vista)}</span>` : ""}
           </div>
-          <div class="card__info"><span class="card__name">${esc(m.nombre)}</span><span class="card__price">${fmt(m.precio)}</span></div>
+          <div class="card__info"><span class="card__name">${esc(m.nombre)}</span><span class="card__price">${fmt(precioDesde(m))}</span></div>
           <span class="card__cta">Elegir talla y pedir</span>
         </a>`;
       }).join("");
@@ -238,7 +251,7 @@
     $("#todos-grid").innerHTML = lista.map((m) => `<a class="mini reveal" href="#${esc(m.id)}">
         <span class="mini__media"><img src="${esc(sm(disenoDe(m)))}" alt="" loading="lazy" width="640" height="640"></span>
         <span class="mini__name">${esc(m.nombre)}</span>
-        <span class="mini__col">${esc(m.col.nombre)} · ${fmt(m.precio)}</span>
+        <span class="mini__col">${esc(m.col.nombre)} · ${fmt(precioDesde(m))}</span>
       </a>`).join("");
     observar($("#todos-grid"));
   }
@@ -261,7 +274,7 @@
   const sheet = $("#sheet");
   const form = $("#form");
   const estado = { m: null, corte: null, color: null, talla: null, cant: 1 };
-  const cortes = T.cortes?.length ? T.cortes : [{ id: "camiseta", nombre: "Camiseta", extra: 0 }];
+  const cortes = listaCortes;
   const tallas = T.tallas?.length ? T.tallas : ["S", "M", "L", "XL"];
   const maxCant = T.cantidadMaxima || 20;
 
@@ -279,7 +292,26 @@
     };
   }
 
-  const precioUnit = () => estado.m.precio + (cortes.find((c) => c.id === estado.corte)?.extra || 0);
+  const precioUnit = () => precioDe(estado.corte, estado.talla, estado.m);
+  const corteActual = () => cortes.find((c) => c.id === estado.corte);
+  // Total con pack (ej. crop top 2 por $25): los pares van a precio de pack, la que sobra a precio normal.
+  function total() {
+    const pack = corteActual()?.pack;
+    if (pack && estado.cant >= pack.cantidad) {
+      const packs = Math.floor(estado.cant / pack.cantidad);
+      return Math.round((packs * pack.precio + (estado.cant % pack.cantidad) * precioUnit()) * 100) / 100;
+    }
+    return Math.round(precioUnit() * estado.cant * 100) / 100;
+  }
+  const tallasDe = (corteId) => {
+    const tabla = tablaDe(cortes.find((c) => c.id === corteId));
+    return tabla ? tallas.filter((t) => tabla[t] != null) : tallas;
+  };
+  function pintarTallas() {
+    const permitidas = tallasDe(estado.corte);
+    if (estado.talla && !permitidas.includes(estado.talla)) estado.talla = null;
+    opciones($("#o-talla"), permitidas.map((t) => ({ id: t, nombre: t })), estado.talla, (id) => { estado.talla = id; $("#error").textContent = ""; resumen(); });
+  }
 
   function resumen() {
     const corte = cortes.find((c) => c.id === estado.corte);
@@ -287,8 +319,10 @@
     $("#corte-nota").hidden = ["oversize", "regular", "camiseta"].includes(estado.corte);
     $("#resumen").innerHTML = `
       <div><span>${esc(corte?.nombre || "")} · Talla ${esc(estado.talla || "—")}</span><span>${estado.cant} × ${fmt(precioUnit())}</span></div>
-      <div class="total"><span>Total</span><span>${fmt(precioUnit() * estado.cant)}</span></div>`;
+      ${corteActual()?.pack ? `<div class="pack"><span>${esc(corteActual().nombre)}: ${corteActual().pack.cantidad} por ${fmt(corteActual().pack.precio)}</span><span>${estado.cant >= corteActual().pack.cantidad ? "aplicado" : ""}</span></div>` : ""}
+      <div class="total"><span>Total</span><span>${fmt(total())}</span></div>`;
     $("#p-precio").textContent = fmt(precioUnit());
+    $("#p-precio").classList.remove("is-bump"); void $("#p-precio").offsetWidth; $("#p-precio").classList.add("is-bump");
     const hint = $("#promo-hint");
     hint.hidden = !promoOn;
     if (promoOn) {
@@ -337,11 +371,11 @@
     track.scrollLeft = 0;
     marcar();
 
-    opciones($("#o-corte"), cortes, estado.corte, (id) => { estado.corte = id; resumen(); });
+    opciones($("#o-corte"), cortes, estado.corte, (id) => { estado.corte = id; pintarTallas(); resumen(); });
     const colores = m.colores || [];
     $("#f-color").hidden = !colores.length;
     opciones($("#o-color"), colores.map((c) => ({ id: c, nombre: c })), null, (id) => { estado.color = id; $("#error").textContent = ""; });
-    opciones($("#o-talla"), tallas.map((t) => ({ id: t, nombre: t })), null, (id) => { estado.talla = id; $("#error").textContent = ""; resumen(); });
+    pintarTallas();
     resumen();
     if (!sheet.open) sheet.showModal();
     sheet.scrollTop = 0;
@@ -397,7 +431,9 @@
       estado.color ? `*Color:* ${estado.color}` : null,
       `*Talla:* ${estado.talla}`,
       `*Cantidad:* ${estado.cant}`,
-      `*Total:* ${fmt(precioUnit() * estado.cant)} (sin envío)`,
+      `*Precio por prenda:* ${fmt(precioUnit())}`,
+      corteActual()?.pack && estado.cant >= corteActual().pack.cantidad ? `*Pack:* ${corteActual().pack.cantidad} por ${fmt(corteActual().pack.precio)}` : null,
+      `*Total:* ${fmt(total())} (sin envío)`,
       promoOn && estado.cant >= minPromo ? `*${P.nombre || "Promo"}:* aplica (${estado.cant} prendas)` : null,
       ``,
       `*Nombre:* ${datos.nombre}`,

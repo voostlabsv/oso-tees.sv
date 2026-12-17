@@ -14,6 +14,7 @@
    - colores: opcional. Si la prenda viene en varios colores, el cliente elige uno.
    - proximamente: true muestra el cuadro como "Próximo drop" (sin modelos).
    - personalizar: true muestra el cuadro que despliega el formulario de pedido personalizado.
+   - precio: ya no se usa; los precios van por corte y talla en config.js → cortes.
    - diseno (opcional, en un modelo): foto que se usa en la sección Diseños.
            Si no está, se usa la foto de Espalda (o la primera).
    ========================================================= */

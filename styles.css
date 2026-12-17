@@ -319,3 +319,9 @@ html:has(.has-promo) { scroll-padding-top: 108px; }
   .promo__track, .reel__track { animation: none !important; }
   .reel { overflow-x: auto; }
 }
+
+/* Precio que cambia en vivo */
+#p-precio { display: inline-block; }
+#p-precio.is-bump { animation: bump .35s cubic-bezier(.2, .8, .2, 1); }
+@keyframes bump { 40% { transform: scale(1.08); } }
+.summary .pack { font-size: 13px; font-weight: 700; color: var(--verde); }
