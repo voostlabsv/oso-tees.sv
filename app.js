@@ -198,7 +198,7 @@
     el.innerHTML = `<div class="reel__track" style="--dur:${Math.max(40, lista.length * 4.5)}s">${base}${copia}</div>`;
   }
   llenarReel($("#reel"), mezcla);
-  llenarReel($("#reel-sheet"), [...mezcla].reverse());
+  llenarReel($("#reel-col"), [...mezcla].reverse());
 
   // Vitrina tipo GIF: cambia de diseño solo, con zoom lento.
   const stage = $("#stage-media");
@@ -295,8 +295,8 @@
       const faltan = minPromo - estado.cant;
       hint.classList.toggle("is-on", faltan <= 0);
       hint.textContent = faltan <= 0
-        ? `${P.nombre || "Promo"}: ¡aplica a tu pedido! Te confirmamos el precio especial por WhatsApp.`
-        : `${P.nombre || "Promo"}: sumá ${faltan} prenda${faltan === 1 ? "" : "s"} más y aplica el precio especial.`;
+        ? `${P.nombre || "Promo"}: ¡aplica a tu pedido! Si alguna prenda es de otro diseño, ordená esta y mandanos por WhatsApp captura del otro diseño.`
+        : `${P.nombre || "Promo"}: llevá ${minPromo} o más prendas, de este mismo diseño o de otro. Si querés otro diseño, ordená esta prenda y mandanos por WhatsApp captura del segundo.`;
     }
   }
 
@@ -415,7 +415,7 @@
   // Si el modelo se abre desde Diseños, la página no salta a la colección detrás de la ficha.
   let sinSalto = false;
   document.addEventListener("click", (e) => {
-    if (e.target.closest("#disenos a[href^='#'], .sheet__more a[href^='#']")) sinSalto = true;
+    if (e.target.closest("#disenos a[href^='#'], #reel-col a[href^='#']")) sinSalto = true;
   }, true);
   function route() {
     if (!introDone) return;
