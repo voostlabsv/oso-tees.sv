@@ -55,6 +55,24 @@
     $("#promo").remove();
   }
 
+  // ---------- Vista día / noche (día por defecto) ----------
+  const btnTema = $("#tema");
+  const pintarTema = () => {
+    const noche = document.documentElement.dataset.tema === "noche";
+    btnTema.setAttribute("aria-label", noche ? "Cambiar a vista de día" : "Cambiar a vista nocturna");
+    btnTema.title = noche ? "Vista de día" : "Vista nocturna";
+    document.querySelector('meta[name="theme-color"]').content = noche ? "#112C00" : "#00410F";
+  };
+  btnTema.onclick = () => {
+    const noche = document.documentElement.dataset.tema !== "noche";
+    document.documentElement.classList.add("tema-anim");
+    if (noche) document.documentElement.dataset.tema = "noche"; else delete document.documentElement.dataset.tema;
+    try { localStorage.setItem("osoTema", noche ? "noche" : "dia"); } catch {}
+    pintarTema();
+    setTimeout(() => document.documentElement.classList.remove("tema-anim"), 600);
+  };
+  pintarTema();
+
   // ---------- Patrón de marca animado ----------
   const fila = () => Array.from({ length: 6 }, () => `<span>OSO TEES</span><img src="img/marca/cabeza-mono-crema.png" alt="" width="477" height="477">`).join("");
   $("#pattern").innerHTML = [70, 90, 60, 100, 80, 75]

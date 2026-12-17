@@ -9,6 +9,7 @@
   --display: "Archivo Black", "Arial Black", Impact, sans-serif;
   --text: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --script: "Yellowtail", cursive;
+  --serif: "Cormorant Garamond", "Cormorant", Garamond, "Times New Roman", serif;
   --max: 1240px;
   --r: 14px;
 }
@@ -204,14 +205,15 @@ legend { font-weight: 700; font-size: 14px; padding: 0; margin-bottom: 10px; }
   position: fixed; inset: 0 0 auto; z-index: 21; height: 36px; overflow: hidden;
   background: var(--crema); color: var(--verde); border-bottom: 1px solid color-mix(in srgb, var(--verde) 25%, transparent);
   display: flex; align-items: center;
-  font-family: var(--display); font-size: 13px; letter-spacing: .06em; text-transform: uppercase;
+  font-family: var(--serif); font-weight: 500; font-size: 15px; letter-spacing: .2em; text-transform: uppercase;
 }
 .promo__track { display: flex; width: max-content; animation: slide 38s linear infinite; will-change: transform; }
 .promo:hover .promo__track { animation-play-state: paused; }
 .promo__grupo { display: flex; align-items: center; flex: 0 0 auto; }
 .promo__grupo > * { flex: 0 0 auto; }
 .promo__grupo span { white-space: nowrap; padding: 0 22px; }
-.promo__grupo i { font-style: normal; font-size: 11px; opacity: .7; }
+.promo__grupo span { padding: 0 28px; }
+.promo__grupo i { font-style: normal; font-size: 9px; opacity: .55; }
 .has-promo .nav { top: 36px; }
 .has-promo .hero { padding-top: 132px; }
 html:has(.has-promo) { scroll-padding-top: 108px; }
@@ -310,7 +312,7 @@ html:has(.has-promo) { scroll-padding-top: 108px; }
   .stage__txt h3 { min-height: 0; }
 }
 @media (max-width: 600px) {
-  .promo { font-size: 12px; height: 32px; }
+  .promo { font-size: 13px; letter-spacing: .16em; height: 32px; }
   .has-promo .nav { top: 32px; }
   .nav__extra { display: none; }
   .stage__btns .btn { flex: 1 1 100%; }
@@ -325,3 +327,56 @@ html:has(.has-promo) { scroll-padding-top: 108px; }
 #p-precio.is-bump { animation: bump .35s cubic-bezier(.2, .8, .2, 1); }
 @keyframes bump { 40% { transform: scale(1.08); } }
 .summary .pack { font-size: 13px; font-weight: 700; color: var(--verde); }
+
+/* ===== Botón día / noche ===== */
+.tema { display: grid; place-items: center; width: 36px; height: 36px; margin-left: -6px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--crema) 35%, transparent); background: transparent; color: var(--crema); cursor: pointer; transition: background-color .25s, transform .4s cubic-bezier(.2, .8, .2, 1); }
+.tema:hover { background: color-mix(in srgb, var(--crema) 12%, transparent); }
+.tema:active { transform: rotate(-20deg) scale(.94); }
+.tema svg { width: 18px; height: 18px; grid-area: 1 / 1; transition: opacity .3s, transform .5s cubic-bezier(.2, .8, .2, 1); }
+.tema__sol { opacity: 0; transform: rotate(-90deg) scale(.6); }
+[data-tema="noche"] .tema__luna { opacity: 0; transform: rotate(90deg) scale(.6); }
+[data-tema="noche"] .tema__sol { opacity: 1; transform: none; }
+.nav__links { align-items: center; }
+.sello-noche { display: none; }
+.tema-anim body, .tema-anim .sheet, .tema-anim .promo, .tema-anim .opt, .tema-anim .chip, .tema-anim input, .tema-anim textarea { transition: background-color .5s ease, color .5s ease, border-color .5s ease; }
+
+/* ===== Vista nocturna: fondo verde oscuro ===== */
+[data-tema="noche"] {
+  --linea: color-mix(in srgb, var(--crema) 18%, transparent);
+  --campo: color-mix(in srgb, var(--crema) 7%, var(--bosque));
+  color-scheme: dark;
+}
+[data-tema="noche"] body { background: var(--bosque); color: var(--crema); }
+[data-tema="noche"] .promo { background: var(--verde); color: var(--crema); border-bottom-color: color-mix(in srgb, var(--crema) 18%, transparent); }
+[data-tema="noche"] .nav.is-solid { background: var(--bosque); }
+[data-tema="noche"] .band--verde { background: var(--verde); }
+[data-tema="noche"] .tile { background: var(--verde); }
+[data-tema="noche"] .tile--soon { background: var(--verde); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--crema) 18%, transparent); }
+[data-tema="noche"] .custom__box { background: var(--verde); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--crema) 15%, transparent); }
+[data-tema="noche"] .stage__kicker, [data-tema="noche"] .reel__title { color: var(--arena); }
+[data-tema="noche"] .stage__media { box-shadow: 0 30px 60px -30px rgb(0 0 0 / .7); }
+[data-tema="noche"] .stage__bar i { background: var(--crema); }
+[data-tema="noche"] .stage__dots i.is-on { background: var(--crema); }
+[data-tema="noche"] .btn { background: var(--crema); color: var(--verde); }
+[data-tema="noche"] .btn:hover { background: #fff; }
+[data-tema="noche"] .btn--line { background: transparent; color: var(--crema); box-shadow: inset 0 0 0 1.5px var(--crema); }
+[data-tema="noche"] .btn--line:hover { background: var(--crema); color: var(--verde); }
+[data-tema="noche"] .chip, [data-tema="noche"] .opt, [data-tema="noche"] .qty { background: var(--campo); color: var(--crema); }
+[data-tema="noche"] .chip[aria-selected="true"], [data-tema="noche"] .opt[aria-pressed="true"] { background: var(--crema); border-color: var(--crema); color: var(--verde); }
+[data-tema="noche"] .opt:hover { border-color: var(--crema); }
+[data-tema="noche"] .sheet { background: var(--bosque); color: var(--crema); }
+[data-tema="noche"] .sheet::backdrop { background: rgb(0 0 0 / .6); }
+[data-tema="noche"] .sheet__close { background: var(--crema); color: var(--verde); }
+[data-tema="noche"] .datos input, [data-tema="noche"] .datos textarea { background: var(--campo); color: var(--crema); }
+[data-tema="noche"] .datos input:focus, [data-tema="noche"] .datos textarea:focus { outline-color: var(--arena); border-color: var(--arena); }
+[data-tema="noche"] .datos .is-bad { background: #3a1f17; }
+[data-tema="noche"] .promo-hint { background: var(--campo); border-color: color-mix(in srgb, var(--crema) 30%, transparent); }
+[data-tema="noche"] .promo-hint.is-on { background: var(--crema); color: var(--verde); border-color: var(--crema); }
+[data-tema="noche"] .summary .pack { color: var(--arena); }
+[data-tema="noche"] .error { color: #ffb4a6; }
+[data-tema="noche"] .sello-dia { display: none; }
+[data-tema="noche"] .sello-noche { display: block; }
+[data-tema="noche"] .gallery__tabs button { color: var(--bosque); }
+[data-tema="noche"] .gallery__tabs button[aria-selected="true"] { color: var(--crema); }
+[data-tema="noche"] .gallery__count, [data-tema="noche"] .card__flip, [data-tema="noche"] .reel__item span { color: var(--bosque); }
+.promo { font-variant-numeric: lining-nums; }
