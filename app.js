@@ -11,6 +11,19 @@
     catch { return "$" + n; }
   };
   const sm = (src) => src.replace(/\.jpg$/i, "-sm.jpg");
+
+  // ---------- Precios por corte y talla (config.js → cortes[].precios) ----------
+  const listaCortes = T.cortes?.length ? T.cortes : [{ id: "camiseta", nombre: "Camiseta", extra: 0 }];
+  const tablaDe = (corte) => corte?.precios || listaCortes.find((c) => c.id === corte?.comoPrecio)?.precios || null;
+  // Sin talla elegida: el precio más bajo de ese corte.
+  function precioDe(corteId, talla, m) {
+    const corte = listaCortes.find((c) => c.id === corteId) || listaCortes[0];
+    const tabla = tablaDe(corte);
+    if (!tabla) return (m?.precio || 0) + (corte?.extra || 0);
+    if (talla && tabla[talla] != null) return tabla[talla];
+    return Math.min(...Object.values(tabla));
+  }
+  const precioDesde = (m) => Math.min(...listaCortes.map((c) => precioDe(c.id, null, m)));
   const store = {
     get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
@@ -26,6 +39,21 @@
   $("#anio").textContent = new Date().getFullYear();
   const ig = $("#ig");
   if (T.instagram) ig.href = T.instagram; else ig.replaceWith(document.createTextNode("El Salvador"));
+
+  // ---------- Cinta de promo ----------
+  const P = T.promo || {};
+  const promoOn = P.activa !== false && (P.mensajes || []).length > 0;
+  const minPromo = P.minimo || 2;
+  if (promoOn) {
+    const grupo = () => P.mensajes.map((t) => `<span>${esc(t)}</span><i aria-hidden="true">✦</i>`).join("");
+    const track = $("#promo-track");
+    // Se repite hasta llenar pantallas anchas; la segunda mitad es copia para el bucle continuo.
+    const mitad = `<div class="promo__grupo">${grupo()}${grupo()}</div>`;
+    track.innerHTML = mitad + mitad.replace('class="promo__grupo"', 'class="promo__grupo" aria-hidden="true"');
+    document.body.classList.add("has-promo");
+  } else {
+    $("#promo").remove();
+  }
 
   // ---------- Patrón de marca animado ----------
   const fila = () => Array.from({ length: 6 }, () => `<span>OSO TEES</span><img src="img/marca/cabeza-mono-crema.png" alt="" width="477" height="477">`).join("");
@@ -64,6 +92,12 @@
 
   // ---------- Cuadros de colección ----------
   $("#tiles").innerHTML = C.map((c) => {
+    if (c.personalizar) {
+      return `<a class="tile tile--soon tile--custom reveal" href="#personalizar" id="tile-custom" aria-controls="personalizar" aria-expanded="false">
+        <img class="sello" src="img/marca/sello-mono-crema.png" alt="" width="648" height="657">
+        <div class="tile__txt"><h3>${esc(c.nombre)}</h3><p style="justify-content:center"><span>${esc(c.descripcion || "")}</span></p><span class="tile__cta">Contanos tu idea <b aria-hidden="true">↓</b></span></div>
+      </a>`;
+    }
     if (c.proximamente) {
       return `<div class="tile tile--soon reveal">
         <img class="sello" src="img/marca/sello-mono-crema.png" alt="" width="648" height="657">
@@ -95,7 +129,7 @@
             ${b ? `<img src="${esc(sm(b.src))}" alt="${esc(m.nombre)}, ${esc(b.vista)}" loading="lazy">` : ""}
             ${b ? `<span class="card__flip">Frente / Espalda</span>` : a ? `<span class="card__flip">${esc(a.vista)}</span>` : ""}
           </div>
-          <div class="card__info"><span class="card__name">${esc(m.nombre)}</span><span class="card__price">${fmt(m.precio)}</span></div>
+          <div class="card__info"><span class="card__name">${esc(m.nombre)}</span><span class="card__price">${fmt(precioDesde(m))}</span></div>
           <span class="card__cta">Elegir talla y pedir</span>
         </a>`;
       }).join("");
@@ -105,11 +139,142 @@
     if (scroll) sec.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
   }
 
+  // ---------- Personalizar ----------
+  const custom = $("#personalizar");
+  const customForm = $("#custom-form");
+  const numWa = String(T.whatsapp || "").replace(/\D/g, "");
+  function abrirPersonalizar(scroll = true) {
+    custom.classList.add("is-open");
+    custom.inert = false;
+    $("#tile-custom")?.setAttribute("aria-expanded", "true");
+    if (scroll) setTimeout(() => custom.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }), reduce ? 0 : 120);
+    setTimeout(() => customForm.elements.nombre.focus({ preventScroll: true }), reduce ? 0 : 700);
+  }
+  function cerrarPersonalizar() {
+    custom.classList.remove("is-open");
+    custom.inert = true;
+    $("#tile-custom")?.setAttribute("aria-expanded", "false");
+    if (location.hash === "#personalizar") history.replaceState(null, "", "#colecciones");
+  }
+  $("#tile-custom")?.addEventListener("click", (e) => {
+    e.preventDefault();
+    if (custom.classList.contains("is-open")) cerrarPersonalizar();
+    else { history.replaceState(null, "", "#personalizar"); abrirPersonalizar(); }
+  });
+  $("#custom-cerrar").onclick = cerrarPersonalizar;
+  {
+    const g = store.get("osoDatos") || {};
+    if (g.nombre) customForm.elements.nombre.value = g.nombre;
+    if (g.telefono) customForm.elements.numero.value = g.telefono;
+  }
+  customForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const f = customForm.elements;
+    const d = { nombre: f.nombre.value.trim(), numero: f.numero.value.trim(), idea: f.idea.value.trim() };
+    [f.nombre, f.numero, f.idea].forEach((i) => i.classList.toggle("is-bad", !i.value.trim()));
+    const faltan = [];
+    if (!d.nombre) faltan.push("tu nombre");
+    if (!d.numero) faltan.push("tu número");
+    if (!d.idea) faltan.push("tu idea");
+    if (faltan.length) {
+      $("#custom-error").textContent = "Falta " + faltan.join(", ").replace(/, ([^,]*)$/, " y $1") + ".";
+      return;
+    }
+    $("#custom-error").textContent = "";
+    const prev = store.get("osoDatos") || {};
+    store.set("osoDatos", { ...prev, nombre: d.nombre, telefono: d.numero });
+    const lineas = [
+      `¡Hola ${T.marca || "Oso Tees"}! Quiero personalizar una prenda:`,
+      ``,
+      `*Nombre:* ${d.nombre}`,
+      `*Número:* ${d.numero}`,
+      `*Mi idea:* ${d.idea}`,
+    ];
+    location.href = `https://wa.me/${numWa}?text=${encodeURIComponent(lineas.join("\n"))}`;
+  });
+
+  // ---------- Diseños (vitrina, cinta y todos) ----------
+  const disenoDe = (m) => m.diseno || (m.fotos || []).find((f) => /espalda/i.test(f.vista))?.src || m.fotos?.[0]?.src || "";
+  const todosDisenos = Object.values(modelos).filter((m) => disenoDe(m));
+  // Orden intercalado por colección para que la cinta mezcle estilos.
+  const porCol = C.map((c) => todosDisenos.filter((m) => m.col === c)).filter((l) => l.length);
+  const mezcla = [];
+  for (let i = 0; porCol.some((l) => l[i]); i++) porCol.forEach((l) => l[i] && mezcla.push(l[i]));
+
+  const itemReel = (m, oculto) => `<a class="reel__item" href="#${esc(m.id)}"${oculto ? ' tabindex="-1" aria-hidden="true"' : ""}>
+      <img src="${esc(sm(disenoDe(m)))}" alt="${oculto ? "" : esc(m.nombre)}" loading="lazy" width="640" height="640">
+      <span>${esc(m.col.nombre)}</span>
+    </a>`;
+  function llenarReel(el, lista) {
+    const base = lista.map((m) => itemReel(m, false)).join("");
+    const copia = lista.map((m) => itemReel(m, true)).join("");
+    el.innerHTML = `<div class="reel__track" style="--dur:${Math.max(40, lista.length * 4.5)}s">${base}${copia}</div>`;
+  }
+  llenarReel($("#reel"), mezcla);
+  llenarReel($("#reel-col"), [...mezcla].reverse());
+
+  // Vitrina tipo GIF: cambia de diseño solo, con zoom lento.
+  const stage = $("#stage-media");
+  stage.innerHTML = mezcla.map((m, i) => `<img src="${esc(disenoDe(m))}" alt="" ${i > 1 ? 'loading="lazy"' : ""} class="${i === 0 ? "is-on" : ""}">`).join("") + `<span class="stage__bar"><i></i></span>`;
+  $("#stage-dots").innerHTML = mezcla.map(() => "<i></i>").join("");
+  let si = 0, stageTimer = null, stageVisible = false;
+  function pintarStage() {
+    const m = mezcla[si];
+    stage.querySelectorAll("img").forEach((img, i) => img.classList.toggle("is-on", i === si));
+    $("#stage-dots").querySelectorAll("i").forEach((d, i) => d.classList.toggle("is-on", i === si));
+    $("#stage-nombre").textContent = m.nombre;
+    $("#stage-col").textContent = `Colección ${m.col.nombre}`;
+    stage.href = $("#stage-ver").href = "#" + m.id;
+    stage.setAttribute("aria-label", `Ver diseño ${m.nombre}`);
+    const bar = stage.querySelector(".stage__bar i");
+    bar.style.animation = "none"; void bar.offsetWidth; bar.style.animation = "";
+  }
+  const STAGE_MS = 2800;
+  const tickStage = () => { si = (si + 1) % mezcla.length; pintarStage(); };
+  const playStage = () => { if (!stageTimer && !reduce && stageVisible) stageTimer = setInterval(tickStage, STAGE_MS); };
+  const stopStage = () => { clearInterval(stageTimer); stageTimer = null; };
+  if (mezcla.length) {
+    pintarStage();
+    stage.style.setProperty("--stage-ms", STAGE_MS + "ms");
+    new IntersectionObserver(([e]) => { stageVisible = e.isIntersecting; stageVisible ? playStage() : stopStage(); }).observe(stage);
+    stage.addEventListener("mouseenter", stopStage);
+    stage.addEventListener("mouseleave", playStage);
+  }
+
+  // Todos los diseños, con filtro por colección
+  const colsConDiseno = C.filter((c) => todosDisenos.some((m) => m.col === c));
+  let filtro = "todas";
+  function pintarTodos() {
+    const lista = filtro === "todas" ? todosDisenos : todosDisenos.filter((m) => m.col.id === filtro);
+    $("#chips").innerHTML = [{ id: "todas", nombre: "Todas" }, ...colsConDiseno].map((c) =>
+      `<button type="button" role="tab" class="chip" aria-selected="${c.id === filtro}" data-id="${esc(c.id)}">${esc(c.nombre)}</button>`).join("");
+    $("#todos-grid").innerHTML = lista.map((m) => `<a class="mini reveal" href="#${esc(m.id)}">
+        <span class="mini__media"><img src="${esc(sm(disenoDe(m)))}" alt="" loading="lazy" width="640" height="640"></span>
+        <span class="mini__name">${esc(m.nombre)}</span>
+        <span class="mini__col">${esc(m.col.nombre)} · ${fmt(precioDesde(m))}</span>
+      </a>`).join("");
+    observar($("#todos-grid"));
+  }
+  $("#chips").onclick = (e) => {
+    const b = e.target.closest(".chip");
+    if (!b) return;
+    filtro = b.dataset.id;
+    pintarTodos();
+  };
+  $("#ver-todos").onclick = () => {
+    const box = $("#todos");
+    const abrir = box.hidden;
+    box.hidden = !abrir;
+    $("#ver-todos").setAttribute("aria-expanded", abrir);
+    $("#ver-todos").textContent = abrir ? "Ocultar diseños" : "Ver todos los diseños";
+    if (abrir) { pintarTodos(); box.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); }
+  };
+
   // ---------- Ficha y pedido ----------
   const sheet = $("#sheet");
   const form = $("#form");
   const estado = { m: null, corte: null, color: null, talla: null, cant: 1 };
-  const cortes = T.cortes?.length ? T.cortes : [{ id: "camiseta", nombre: "Camiseta", extra: 0 }];
+  const cortes = listaCortes;
   const tallas = T.tallas?.length ? T.tallas : ["S", "M", "L", "XL"];
   const maxCant = T.cantidadMaxima || 20;
 
@@ -127,7 +292,26 @@
     };
   }
 
-  const precioUnit = () => estado.m.precio + (cortes.find((c) => c.id === estado.corte)?.extra || 0);
+  const precioUnit = () => precioDe(estado.corte, estado.talla, estado.m);
+  const corteActual = () => cortes.find((c) => c.id === estado.corte);
+  // Total con pack (ej. crop top 2 por $25): los pares van a precio de pack, la que sobra a precio normal.
+  function total() {
+    const pack = corteActual()?.pack;
+    if (pack && estado.cant >= pack.cantidad) {
+      const packs = Math.floor(estado.cant / pack.cantidad);
+      return Math.round((packs * pack.precio + (estado.cant % pack.cantidad) * precioUnit()) * 100) / 100;
+    }
+    return Math.round(precioUnit() * estado.cant * 100) / 100;
+  }
+  const tallasDe = (corteId) => {
+    const tabla = tablaDe(cortes.find((c) => c.id === corteId));
+    return tabla ? tallas.filter((t) => tabla[t] != null) : tallas;
+  };
+  function pintarTallas() {
+    const permitidas = tallasDe(estado.corte);
+    if (estado.talla && !permitidas.includes(estado.talla)) estado.talla = null;
+    opciones($("#o-talla"), permitidas.map((t) => ({ id: t, nombre: t })), estado.talla, (id) => { estado.talla = id; $("#error").textContent = ""; resumen(); });
+  }
 
   function resumen() {
     const corte = cortes.find((c) => c.id === estado.corte);
@@ -135,8 +319,19 @@
     $("#corte-nota").hidden = ["oversize", "regular", "camiseta"].includes(estado.corte);
     $("#resumen").innerHTML = `
       <div><span>${esc(corte?.nombre || "")} · Talla ${esc(estado.talla || "—")}</span><span>${estado.cant} × ${fmt(precioUnit())}</span></div>
-      <div class="total"><span>Total</span><span>${fmt(precioUnit() * estado.cant)}</span></div>`;
+      ${corteActual()?.pack ? `<div class="pack"><span>${esc(corteActual().nombre)}: ${corteActual().pack.cantidad} por ${fmt(corteActual().pack.precio)}</span><span>${estado.cant >= corteActual().pack.cantidad ? "aplicado" : ""}</span></div>` : ""}
+      <div class="total"><span>Total</span><span>${fmt(total())}</span></div>`;
     $("#p-precio").textContent = fmt(precioUnit());
+    $("#p-precio").classList.remove("is-bump"); void $("#p-precio").offsetWidth; $("#p-precio").classList.add("is-bump");
+    const hint = $("#promo-hint");
+    hint.hidden = !promoOn;
+    if (promoOn) {
+      const faltan = minPromo - estado.cant;
+      hint.classList.toggle("is-on", faltan <= 0);
+      hint.textContent = faltan <= 0
+        ? `${P.nombre || "Promo"}: ¡aplica a tu pedido! Si alguna prenda es de otro diseño, ordená esta y mandanos por WhatsApp captura del otro diseño.`
+        : `${P.nombre || "Promo"}: llevá ${minPromo} o más prendas, de este mismo diseño o de otro. Si querés otro diseño, ordená esta prenda y mandanos por WhatsApp captura del segundo.`;
+    }
   }
 
   function abrirModelo(m) {
@@ -176,11 +371,11 @@
     track.scrollLeft = 0;
     marcar();
 
-    opciones($("#o-corte"), cortes, estado.corte, (id) => { estado.corte = id; resumen(); });
+    opciones($("#o-corte"), cortes, estado.corte, (id) => { estado.corte = id; pintarTallas(); resumen(); });
     const colores = m.colores || [];
     $("#f-color").hidden = !colores.length;
     opciones($("#o-color"), colores.map((c) => ({ id: c, nombre: c })), null, (id) => { estado.color = id; $("#error").textContent = ""; });
-    opciones($("#o-talla"), tallas.map((t) => ({ id: t, nombre: t })), null, (id) => { estado.talla = id; $("#error").textContent = ""; resumen(); });
+    pintarTallas();
     resumen();
     if (!sheet.open) sheet.showModal();
     sheet.scrollTop = 0;
@@ -236,7 +431,10 @@
       estado.color ? `*Color:* ${estado.color}` : null,
       `*Talla:* ${estado.talla}`,
       `*Cantidad:* ${estado.cant}`,
-      `*Total:* ${fmt(precioUnit() * estado.cant)} (sin envío)`,
+      `*Precio por prenda:* ${fmt(precioUnit())}`,
+      corteActual()?.pack && estado.cant >= corteActual().pack.cantidad ? `*Pack:* ${corteActual().pack.cantidad} por ${fmt(corteActual().pack.precio)}` : null,
+      `*Total:* ${fmt(total())} (sin envío)`,
+      promoOn && estado.cant >= minPromo ? `*${P.nombre || "Promo"}:* aplica (${estado.cant} prendas)` : null,
       ``,
       `*Nombre:* ${datos.nombre}`,
       `*Teléfono:* ${datos.telefono}`,
@@ -250,13 +448,23 @@
   });
 
   // ---------- Links directos (#coleccion o #modelo) ----------
+  // Si el modelo se abre desde Diseños, la página no salta a la colección detrás de la ficha.
+  let sinSalto = false;
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("#disenos a[href^='#'], #reel-col a[href^='#']")) sinSalto = true;
+  }, true);
   function route() {
     if (!introDone) return;
     const id = decodeURIComponent(location.hash.slice(1));
+    const quieto = sinSalto;
+    sinSalto = false;
     if (modelos[id]) {
-      abrirColeccion(modelos[id].col, !sheet.open && $("#modelos").hidden);
+      abrirColeccion(modelos[id].col, !quieto && !sheet.open && $("#modelos").hidden);
       abrirModelo(modelos[id]);
-    } else if (colPorId[id] && !colPorId[id].proximamente) {
+    } else if (id === "personalizar") {
+      if (sheet.open) sheet.close();
+      abrirPersonalizar();
+    } else if (colPorId[id] && !colPorId[id].proximamente && !colPorId[id].personalizar) {
       if (sheet.open) sheet.close();
       abrirColeccion(colPorId[id]);
     } else if (sheet.open) {

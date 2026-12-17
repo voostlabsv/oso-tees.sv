@@ -13,6 +13,10 @@
            Usa la versión "-sm.jpg" para la miniatura si la tienes.
    - colores: opcional. Si la prenda viene en varios colores, el cliente elige uno.
    - proximamente: true muestra el cuadro como "Próximo drop" (sin modelos).
+   - personalizar: true muestra el cuadro que despliega el formulario de pedido personalizado.
+   - precio: ya no se usa; los precios van por corte y talla en config.js → cortes.
+   - diseno (opcional, en un modelo): foto que se usa en la sección Diseños.
+           Si no está, se usa la foto de Espalda (o la primera).
    ========================================================= */
 window.COLECCIONES = [
   {
@@ -46,6 +50,7 @@ window.COLECCIONES = [
         nombre: "Leonida Croc · Blanca",
         precio: 25,
         color: "Blanco",
+        diseno: "img/productos/blanca-leonida-frente.jpg",
         fotos: [
           { vista: "Frente", src: "img/productos/blanca-leonida-frente.jpg" },
           { vista: "Espalda", src: "img/productos/blanca-leonida-espalda.jpg" },
@@ -57,6 +62,7 @@ window.COLECCIONES = [
         nombre: "Vice City Postal · Azul",
         precio: 25,
         color: "Azul rey",
+        diseno: "img/productos/azul-vicecity-frente.jpg",
         fotos: [
           { vista: "Frente", src: "img/productos/azul-vicecity-frente.jpg" },
           { vista: "Espalda", src: "img/productos/azul-vicecity-espalda.jpg" },
@@ -67,6 +73,7 @@ window.COLECCIONES = [
         nombre: "Vice City Postal · Rosa",
         precio: 25,
         color: "Rosa",
+        diseno: "img/productos/rosa-vicecity-frente.jpg",
         fotos: [
           { vista: "Frente", src: "img/productos/rosa-vicecity-frente.jpg" },
           { vista: "Espalda", src: "img/productos/rosa-vicecity-espalda.jpg" },
@@ -85,6 +92,7 @@ window.COLECCIONES = [
         nombre: "Maradona Mindset · Negra",
         precio: 25,
         color: "Negro",
+        diseno: "img/productos/maradona-mindset-frente.jpg",
         fotos: [
           { vista: "Frente", src: "img/productos/maradona-mindset-frente.jpg" },
           { vista: "Espalda", src: "img/productos/maradona-espalda.jpg" },
@@ -95,6 +103,7 @@ window.COLECCIONES = [
         nombre: "Maradona Clásica · Negra",
         precio: 25,
         color: "Negro",
+        diseno: "img/productos/maradona-1961-frente.jpg",
         fotos: [
           { vista: "Frente", src: "img/productos/maradona-1961-frente.jpg" },
           { vista: "Espalda", src: "img/productos/maradona-espalda.jpg" },
@@ -174,6 +183,7 @@ window.COLECCIONES = [
         nombre: "Barça Gótica · Crema",
         precio: 25,
         color: "Crema",
+        diseno: "img/productos/barca-crema-frente.jpg",
         fotos: [
           { vista: "Frente", src: "img/productos/barca-crema-frente.jpg" },
           { vista: "Espalda", src: "img/productos/barca-crema-espalda.jpg" },
@@ -202,6 +212,7 @@ window.COLECCIONES = [
         nombre: "Clásica 1949 · Negra",
         precio: 25,
         color: "Negro",
+        diseno: "img/productos/sport-1949-negra-frente.jpg",
         fotos: [
           { vista: "Frente", src: "img/productos/sport-1949-negra-frente.jpg" },
           { vista: "Espalda", src: "img/productos/sport-1949-negra-espalda.jpg" },
@@ -212,6 +223,7 @@ window.COLECCIONES = [
         nombre: "Clásica 1949 · Verde",
         precio: 25,
         color: "Verde",
+        diseno: "img/productos/sport-1949-verde-frente.jpg",
         fotos: [
           { vista: "Frente", src: "img/productos/sport-1949-verde-frente.jpg" },
           { vista: "Espalda", src: "img/productos/sport-1949-verde-espalda.jpg" },
@@ -222,6 +234,7 @@ window.COLECCIONES = [
         nombre: "Clásica 1949 · Café",
         precio: 25,
         color: "Café",
+        diseno: "img/productos/sport-1949-cafe-frente.jpg",
         fotos: [
           { vista: "Frente", src: "img/productos/sport-1949-cafe-frente.jpg" },
           { vista: "Espalda", src: "img/productos/sport-1949-cafe-espalda.jpg" },
@@ -232,6 +245,7 @@ window.COLECCIONES = [
         nombre: "Clásica 1949 · Menta",
         precio: 25,
         color: "Verde menta",
+        diseno: "img/productos/sport-1949-menta-frente.jpg",
         fotos: [
           { vista: "Frente", src: "img/productos/sport-1949-menta-frente.jpg" },
           { vista: "Espalda", src: "img/productos/sport-1949-menta-espalda.jpg" },
@@ -288,6 +302,7 @@ window.COLECCIONES = [
         nombre: "Marie Cutest Girl · Blanca",
         precio: 25,
         color: "Blanco",
+        diseno: "img/productos/marie-frente.jpg",
         fotos: [
           { vista: "Frente", src: "img/productos/marie-frente.jpg" },
           { vista: "Espalda", src: "img/productos/marie-espalda.jpg" },
@@ -326,10 +341,10 @@ window.COLECCIONES = [
     ],
   },
   {
-    id: "proximo-drop",
-    nombre: "Próximo drop",
-    descripcion: "Algo nuevo viene en camino.",
-    proximamente: true,
+    id: "personalizar",
+    nombre: "Personalizar",
+    descripcion: "Tu idea, nuestro estampado.",
+    personalizar: true,
     modelos: [],
   },
 ];
