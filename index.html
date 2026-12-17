@@ -7,7 +7,7 @@
   <meta name="description" content="Camisetas oversize Oso Tees. Elige tu modelo, talla y pide por WhatsApp." />
   <meta name="theme-color" content="#00410F" />
   <meta property="og:title" content="Oso Tees · Fresh &amp; Chill" />
-  <meta property="og:description" content="Colección GTA VI. Elige tu modelo y pide por WhatsApp." />
+  <meta property="og:description" content="Promo navideña en 2 o más prendas. Envíos a todo El Salvador. Elige tu modelo y pide por WhatsApp." />
   <meta property="og:image" content="https://oso-teessv.vercel.app/img/og.jpg" />
   <meta property="og:url" content="https://oso-teessv.vercel.app/" />
   <meta property="og:type" content="website" />
@@ -19,6 +19,11 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body class="is-intro">
+  <!-- CINTA DE PROMO (textos en config.js → promo) -->
+  <div class="promo" id="promo" role="region" aria-label="Promoción">
+    <div class="promo__track" id="promo-track"></div>
+  </div>
+
   <!-- INTRO ANIMADA -->
   <div class="intro" id="intro" aria-hidden="true">
     <img class="intro__logo" src="img/marca/apilado-mono-crema.png" alt="" width="567" height="1047" />
@@ -31,7 +36,8 @@
     </a>
     <nav class="nav__links" aria-label="Principal">
       <a href="#colecciones">Colecciones</a>
-      <a href="#como-pedir">Cómo pedir</a>
+      <a href="#disenos">Diseños</a>
+      <a href="#como-pedir" class="nav__extra">Cómo pedir</a>
     </nav>
   </header>
 
@@ -43,7 +49,11 @@
       <div class="hero__inner">
         <img class="hero__logo" src="img/marca/apilado-mono-crema.png" alt="Oso Tees" width="567" height="1047" />
         <p class="hero__lema" data-t="lema">Fresh &amp; Chill</p>
-        <p class="hero__sub">Envíos a nivel nacional</p>
+        <p class="hero__sub">
+          <span class="hero__pais"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Zm0-9.5A2.5 2.5 0 1 1 12 7.5a2.5 2.5 0 0 1 0 5Z" fill="currentColor"/></svg>El Salvador</span>
+          <span class="hero__sep" aria-hidden="true"></span>
+          <span>Envíos a nivel nacional</span>
+        </p>
       </div>
       <a href="#colecciones" class="scroll-cue">
         <span>Desliza</span>
@@ -59,6 +69,31 @@
           <p>Toca una colección para ver sus modelos.</p>
         </div>
         <div class="tiles" id="tiles"></div>
+
+        <!-- PERSONALIZAR: se despliega al tocar el cuadro -->
+        <div class="custom" id="personalizar" inert>
+          <div class="custom__inner">
+            <div class="custom__box">
+              <button class="custom__close" type="button" id="custom-cerrar" aria-label="Cerrar personalizar">✕</button>
+              <div class="custom__intro">
+                <img src="img/marca/sello-mono-crema.png" alt="" width="648" height="657" />
+                <h3>Personalizá tu prenda</h3>
+                <p>Contanos la idea que tenés en mente: una frase, un dibujo, tu equipo, un regalo. La armamos con vos por WhatsApp.</p>
+              </div>
+              <form class="custom__form" id="custom-form" novalidate>
+                <label>Nombre<input name="nombre" autocomplete="name" required /></label>
+                <label>Número de WhatsApp<input name="numero" type="tel" inputmode="tel" autocomplete="tel" required /></label>
+                <label>Tu idea<textarea name="idea" rows="4" placeholder="Ej.: camiseta negra oversize con el nombre de mi equipo y un osito en la espalda" required></textarea></label>
+                <p class="error" id="custom-error" role="alert"></p>
+                <button class="btn btn--crema" type="submit">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa" /></svg>
+                  Enviar a WhatsApp
+                </button>
+                <p class="hint">Te respondemos con propuesta, precio y tiempo de entrega.</p>
+              </form>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -85,6 +120,38 @@
           <li><b>Arma tu pedido</b><span>Corte, talla, cantidad y tus datos de entrega.</span></li>
           <li><b>Ordena por WhatsApp</b><span>Te enviamos el resumen listo. Confirmamos pago y envío por chat.</span></li>
         </ol>
+      </div>
+    </section>
+
+    <!-- DISEÑOS: vitrina animada + cinta de todas las colecciones -->
+    <section class="band band--crema disenos" id="disenos">
+      <div class="wrap">
+        <div class="head head--row">
+          <div>
+            <h2>Diseños</h2>
+            <p>Todos nuestros estampados, de todas las colecciones.</p>
+          </div>
+        </div>
+        <div class="stage">
+          <a class="stage__media" id="stage-media" href="#" aria-label="Ver diseño"></a>
+          <div class="stage__txt">
+            <p class="stage__kicker">Diseño en vitrina</p>
+            <h3 id="stage-nombre"></h3>
+            <p class="stage__col" id="stage-col"></p>
+            <div class="stage__dots" id="stage-dots" aria-hidden="true"></div>
+            <div class="stage__btns">
+              <a class="btn" id="stage-ver" href="#">Ver este diseño</a>
+              <button class="btn btn--line" type="button" id="ver-todos" aria-expanded="false" aria-controls="todos">Ver todos los diseños</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="reel" id="reel" aria-label="Diseños de todas las colecciones"></div>
+      <div class="wrap">
+        <div class="todos" id="todos" hidden>
+          <div class="chips" id="chips" role="tablist" aria-label="Filtrar por colección"></div>
+          <div class="todos__grid" id="todos-grid"></div>
+        </div>
       </div>
     </section>
   </main>
@@ -132,6 +199,7 @@
             <output id="cant">1</output>
             <button type="button" id="mas" aria-label="Más">+</button>
           </div>
+          <p class="promo-hint" id="promo-hint" hidden></p>
         </fieldset>
 
         <fieldset class="datos">
@@ -151,7 +219,15 @@
         <p class="hint" data-t="notaPedido"></p>
       </form>
     </div>
+    <div class="sheet__more">
+      <p>Más diseños</p>
+      <div class="reel reel--sheet" id="reel-sheet"></div>
+    </div>
   </dialog>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-wa" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.2Z" fill="currentColor"/></symbol>
+  </svg>
 
   <script src="config.js"></script>
   <script src="catalogo.js"></script>
