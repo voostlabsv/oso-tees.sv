@@ -7,7 +7,7 @@
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const fmt = (n) => {
-    try { return new Intl.NumberFormat(T.idioma || "es-SV", { style: "currency", currency: T.moneda || "USD", maximumFractionDigits: 2, minimumFractionDigits: 0 }).format(n); }
+    try { return new Intl.NumberFormat(T.idioma || "es-SV", { style: "currency", currency: T.moneda || "USD", maximumFractionDigits: 2, minimumFractionDigits: Number.isInteger(Math.round(n * 100) / 100) ? 0 : 2 }).format(n); }
     catch { return "$" + n; }
   };
   const sm = (src) => src.replace(/\.jpg$/i, "-sm.jpg");
@@ -61,7 +61,7 @@
     const noche = document.documentElement.dataset.tema === "noche";
     btnTema.setAttribute("aria-label", noche ? "Cambiar a vista de día" : "Cambiar a vista nocturna");
     btnTema.title = noche ? "Vista de día" : "Vista nocturna";
-    document.querySelector('meta[name="theme-color"]').content = noche ? "#112C00" : "#00410F";
+    document.querySelector('meta[name="theme-color"]').content = noche ? "#002B0A" : "#00410F";
   };
   btnTema.onclick = () => {
     const noche = document.documentElement.dataset.tema !== "noche";
@@ -131,17 +131,33 @@
   }).join("");
   observar($("#tiles"));
 
-  // ---------- Modelos de una colección ----------
+  // ---------- Promos ----------
+  $("#promos-grid").innerHTML = (T.promos || []).map((pr, i) => {
+    const link = pr.coleccion ? `#${esc(pr.coleccion)}` : "";
+    const tag = link ? "Ver promo →" : "Muy pronto";
+    const inner = `<span class="promo-box__num">0${i + 1}</span>
+      <img class="promo-box__sello" src="img/marca/cabeza-mono-crema.png" alt="" width="477" height="477" loading="lazy">
+      <h3>${esc(pr.titulo)}</h3>
+      ${pr.texto ? `<p>${esc(pr.texto)}</p>` : ""}
+      <span class="promo-box__tag">${tag}</span>`;
+    return link ? `<a class="promo-box reveal" href="${link}">${inner}</a>` : `<div class="promo-box reveal">${inner}</div>`;
+  }).join("");
+  if (!(T.promos || []).length) $("#promos").remove(); else observar($("#promos-grid"));
+
+  observar($("#como-comprar"));
+
+  // ---------- Colección en ventana ----------
+  const coldlg = $("#coldlg");
   let colAbierta = null;
-  function abrirColeccion(c, scroll = true) {
-    const sec = $("#modelos");
+  const bloquearScroll = () => document.documentElement.classList.toggle("no-scroll", !coldlg.hidden);
+  function abrirColeccion(c) {
     if (colAbierta !== c) {
       colAbierta = c;
       $("#col-nombre").textContent = c.nombre;
       $("#col-desc").textContent = c.descripcion || "";
       $("#products").innerHTML = (c.modelos || []).map((m) => {
         const [a, b] = m.fotos || [];
-        return `<a class="card reveal" href="#${esc(m.id)}">
+        return `<a class="card" href="#${esc(m.id)}">
           <div class="card__media">
             ${a ? `<img src="${esc(sm(a.src))}" alt="${esc(m.nombre)}, ${esc(a.vista)}" loading="lazy">` : ""}
             ${b ? `<img src="${esc(sm(b.src))}" alt="${esc(m.nombre)}, ${esc(b.vista)}" loading="lazy">` : ""}
@@ -151,11 +167,24 @@
           <span class="card__cta">Elegir talla y pedir</span>
         </a>`;
       }).join("");
-      observar($("#products"));
     }
-    sec.hidden = false;
-    if (scroll) sec.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+    $("#coldlg-body").scrollTop = 0;
+    if (coldlg.hidden) {
+      coldlg.hidden = false;
+      requestAnimationFrame(() => coldlg.classList.add("is-open"));
+      bloquearScroll();
+      setTimeout(() => $("#coldlg-cerrar").focus({ preventScroll: true }), 50);
+    }
   }
+  function cerrarColeccion() {
+    if (coldlg.hidden) return;
+    coldlg.classList.remove("is-open");
+    setTimeout(() => { coldlg.hidden = true; bloquearScroll(); }, reduce ? 0 : 320);
+    if (colPorId[location.hash.slice(1)]) history.replaceState(null, "", "#colecciones");
+  }
+  $("#coldlg-cerrar").onclick = cerrarColeccion;
+  $("#coldlg-fondo").onclick = cerrarColeccion;
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !coldlg.hidden && !$("#sheet").open) cerrarColeccion(); });
 
   // ---------- Personalizar ----------
   const custom = $("#personalizar");
@@ -288,17 +317,51 @@
     if (abrir) { pintarTodos(); box.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); }
   };
 
-  // ---------- Ficha y pedido ----------
+  // ---------- Ficha, pedido y carrito ----------
   const sheet = $("#sheet");
   const form = $("#form");
   const estado = { m: null, corte: null, color: null, talla: null, cant: 1 };
   const cortes = listaCortes;
   const tallas = T.tallas?.length ? T.tallas : ["S", "M", "L", "XL"];
   const maxCant = T.cantidadMaxima || 20;
+  const descuento = promoOn ? (P.descuento || 0) : 0;
+  const r2 = (n) => Math.round(n * 100) / 100;
 
-  // Recordar datos del cliente
-  const guardados = store.get("osoDatos") || {};
-  ["nombre", "telefono", "direccion"].forEach((k) => { if (guardados[k]) form.elements[k].value = guardados[k]; });
+  // Carrito: [{ mid, corte, color, talla, cant }]
+  let carrito = (store.get("osoCarrito") || []).filter((it) => modelos[it.mid]);
+  const guardarCarrito = () => store.set("osoCarrito", carrito);
+
+  // Precio de una línea: el pack (ej. crop 2 por $25) va primero; el resto a precio por talla.
+  function linea(it) {
+    const corte = cortes.find((c) => c.id === it.corte) || cortes[0];
+    const unit = precioDe(it.corte, it.talla, modelos[it.mid]);
+    const pack = corte.pack;
+    if (pack && it.cant >= pack.cantidad) {
+      const packs = Math.floor(it.cant / pack.cantidad);
+      const sueltas = it.cant % pack.cantidad;
+      return { unit, corte, conPack: r2(packs * pack.precio), sueltas: r2(sueltas * unit), packs };
+    }
+    return { unit, corte, conPack: 0, sueltas: r2(unit * it.cant), packs: 0 };
+  }
+  // Totales de una lista de líneas: desde N prendas, % de descuento sobre lo que no va en pack.
+  function totales(items) {
+    const prendas = items.reduce((n, it) => n + it.cant, 0);
+    let antes = 0, conPack = 0, sueltas = 0;
+    items.forEach((it) => { const l = linea(it); antes += l.unit * it.cant; conPack += l.conPack; sueltas += l.sueltas; });
+    const aplica = descuento > 0 && prendas >= minPromo;
+    const ahorro = aplica ? r2(sueltas * descuento) : 0;
+    const total = r2(conPack + sueltas - ahorro);
+    return { prendas, antes: r2(antes), total, ahorro, aplica, hayPack: conPack > 0 };
+  }
+  const pct = Math.round(descuento * 100);
+
+  // Recordar datos del cliente (ficha y carrito)
+  const formsDatos = () => [form, $("#carrito-form")];
+  function cargarDatos() {
+    const g = store.get("osoDatos") || {};
+    formsDatos().forEach((f) => ["nombre", "telefono", "direccion"].forEach((k) => { if (g[k] && !f.elements[k].value) f.elements[k].value = g[k]; }));
+  }
+  cargarDatos();
 
   function opciones(cont, lista, sel, onPick) {
     cont.innerHTML = lista.map((o) => `<button type="button" class="opt" aria-pressed="${o.id === sel}" data-id="${esc(o.id)}">${esc(o.nombre)}</button>`).join("");
@@ -310,17 +373,9 @@
     };
   }
 
+  const itemActual = () => ({ mid: estado.m.id, corte: estado.corte, color: estado.color, talla: estado.talla, cant: estado.cant });
   const precioUnit = () => precioDe(estado.corte, estado.talla, estado.m);
   const corteActual = () => cortes.find((c) => c.id === estado.corte);
-  // Total con pack (ej. crop top 2 por $25): los pares van a precio de pack, la que sobra a precio normal.
-  function total() {
-    const pack = corteActual()?.pack;
-    if (pack && estado.cant >= pack.cantidad) {
-      const packs = Math.floor(estado.cant / pack.cantidad);
-      return Math.round((packs * pack.precio + (estado.cant % pack.cantidad) * precioUnit()) * 100) / 100;
-    }
-    return Math.round(precioUnit() * estado.cant * 100) / 100;
-  }
   const tallasDe = (corteId) => {
     const tabla = tablaDe(cortes.find((c) => c.id === corteId));
     return tabla ? tallas.filter((t) => tabla[t] != null) : tallas;
@@ -330,26 +385,35 @@
     if (estado.talla && !permitidas.includes(estado.talla)) estado.talla = null;
     opciones($("#o-talla"), permitidas.map((t) => ({ id: t, nombre: t })), estado.talla, (id) => { estado.talla = id; $("#error").textContent = ""; resumen(); });
   }
+  const tachado = (antes, ahora) => antes > ahora + 0.001 ? `<s>${fmt(antes)}</s> ${fmt(ahora)}` : fmt(ahora);
 
   function resumen() {
-    const corte = cortes.find((c) => c.id === estado.corte);
+    const corte = corteActual();
     $("#cant").textContent = estado.cant;
     $("#corte-nota").hidden = ["oversize", "regular", "camiseta"].includes(estado.corte);
-    $("#resumen").innerHTML = `
-      <div><span>${esc(corte?.nombre || "")} · Talla ${esc(estado.talla || "—")}</span><span>${estado.cant} × ${fmt(precioUnit())}</span></div>
-      ${corteActual()?.pack ? `<div class="pack"><span>${esc(corteActual().nombre)}: ${corteActual().pack.cantidad} por ${fmt(corteActual().pack.precio)}</span><span>${estado.cant >= corteActual().pack.cantidad ? "aplicado" : ""}</span></div>` : ""}
-      <div class="total"><span>Total</span><span>${fmt(total())}</span></div>`;
-    $("#p-precio").textContent = fmt(precioUnit());
+    const esta = totales([itemActual()]);
+    const todo = totales([...carrito, itemActual()]);
+    const l = linea(itemActual());
+    // Precio de esta prenda: tachado cuando, con lo que ya lleva, aplica el descuento.
+    const unitDesc = todo.aplica && !l.packs ? r2(l.unit * (1 - descuento)) : l.unit;
+    $("#p-precio").innerHTML = tachado(l.unit, unitDesc);
     $("#p-precio").classList.remove("is-bump"); void $("#p-precio").offsetWidth; $("#p-precio").classList.add("is-bump");
+    const enCarrito = carrito.reduce((n, it) => n + it.cant, 0);
+    $("#resumen").innerHTML = `
+      <div><span>${esc(corte?.nombre || "")} · Talla ${esc(estado.talla || "—")}</span><span>${estado.cant} × ${fmt(l.unit)}</span></div>
+      ${corte?.pack ? `<div class="pack"><span>${esc(corte.nombre)}: ${corte.pack.cantidad} por ${fmt(corte.pack.precio)}</span><span>${l.packs ? "aplicado" : ""}</span></div>` : ""}
+      ${enCarrito ? `<div class="sub"><span>Ya en tu pedido (${enCarrito} prenda${enCarrito === 1 ? "" : "s"})</span><span>${fmt(totales(carrito).antes)}</span></div>` : ""}
+      ${todo.aplica && todo.ahorro ? `<div class="pack"><span>Precio especial · ${pct}% menos</span><span>−${fmt(todo.ahorro)}</span></div>` : ""}
+      <div class="total"><span>Total${enCarrito ? " del pedido" : ""}</span><span>${tachado(r2(todo.antes), todo.total)}</span></div>`;
     const hint = $("#promo-hint");
     hint.hidden = !promoOn;
     if (promoOn) {
-      const faltan = minPromo - estado.cant;
-      hint.classList.toggle("is-on", faltan <= 0);
-      hint.textContent = faltan <= 0
-        ? `${P.nombre || "Promo"}: ¡aplica a tu pedido! Si alguna prenda es de otro diseño, ordená esta y mandanos por WhatsApp captura del otro diseño.`
-        : `${P.nombre || "Promo"}: llevá ${minPromo} o más prendas, de este mismo diseño o de otro. Si querés otro diseño, ordená esta prenda y mandanos por WhatsApp captura del segundo.`;
+      hint.classList.toggle("is-on", todo.aplica);
+      hint.textContent = todo.aplica
+        ? `¡Precio especial aplicado! Por ${minPromo} o más prendas, ${T.marca || "Oso Tees"} te da ${pct ? pct + "% menos" : "un precio especial"}.`
+        : `Por ${minPromo} o más prendas, ${T.marca || "Oso Tees"} te da un precio especial.`;
     }
+    void esta;
   }
 
   function abrirModelo(m) {
@@ -394,7 +458,9 @@
     $("#f-color").hidden = !colores.length;
     opciones($("#o-color"), colores.map((c) => ({ id: c, nombre: c })), null, (id) => { estado.color = id; $("#error").textContent = ""; });
     pintarTallas();
+    cargarDatos();
     resumen();
+    cerrarPanel();
     if (!sheet.open) sheet.showModal();
     sheet.scrollTop = 0;
   }
@@ -413,80 +479,155 @@
   $("#cerrar").onclick = cerrar;
   sheet.addEventListener("click", (e) => { if (e.target === sheet) cerrar(); });
   sheet.addEventListener("close", () => {
-    if (estado.m && location.hash.slice(1) === estado.m.id) history.replaceState(null, "", "#" + estado.m.col.id);
+    if (estado.m && location.hash.slice(1) === estado.m.id) history.replaceState(null, "", !coldlg.hidden && colAbierta ? "#" + colAbierta.id : location.pathname + location.search);
   });
 
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const f = form.elements;
-    const datos = { nombre: f.nombre.value.trim(), telefono: f.telefono.value.trim(), direccion: f.direccion.value.trim(), notas: f.notas.value.trim() };
-    [f.nombre, f.telefono, f.direccion].forEach((i) => i.classList.toggle("is-bad", !i.value.trim()));
+  // Falta corte/color/talla de la prenda abierta
+  function faltaPrenda() {
     const faltan = [];
     if (estado.m.colores?.length && !estado.color) faltan.push("el color");
     if (!estado.talla) faltan.push("la talla");
+    return faltan;
+  }
+  function leerDatos(f, errEl) {
+    const el = f.elements;
+    const datos = { nombre: el.nombre.value.trim(), telefono: el.telefono.value.trim(), direccion: el.direccion.value.trim(), notas: el.notas.value.trim() };
+    [el.nombre, el.telefono, el.direccion].forEach((i) => i.classList.toggle("is-bad", !i.value.trim()));
+    const faltan = [];
     if (!datos.nombre) faltan.push("tu nombre");
     if (!datos.telefono) faltan.push("tu teléfono");
     if (!datos.direccion) faltan.push("la dirección de entrega");
-    if (faltan.length) {
-      $("#error").textContent = "Falta " + faltan.join(", ").replace(/, ([^,]*)$/, " y $1") + ".";
-      return;
-    }
-    store.set("osoDatos", { nombre: datos.nombre, telefono: datos.telefono, direccion: datos.direccion });
+    return { datos, faltan };
+  }
+  const decirFalta = (el, faltan) => { el.textContent = faltan.length ? "Falta " + faltan.join(", ").replace(/, ([^,]*)$/, " y $1") + "." : ""; };
 
-    const m = estado.m;
-    const corte = cortes.find((c) => c.id === estado.corte);
-    const foto = new URL(m.fotos?.[0]?.src || "", location.href).href;
-    const linkModelo = new URL("#" + m.id, location.href).href;
-    // La foto va primero: WhatsApp muestra la vista previa del primer link del mensaje.
+  // ----- Pestaña de pedido -----
+  const carritoEl = $("#carrito");
+  const panel = $("#carrito-panel");
+  function abrirPanel() { panel.hidden = false; carritoEl.classList.add("is-open"); $("#carrito-tab").setAttribute("aria-expanded", "true"); cargarDatos(); }
+  function cerrarPanel() { panel.hidden = true; carritoEl.classList.remove("is-open"); $("#carrito-tab").setAttribute("aria-expanded", "false"); }
+  $("#carrito-tab").onclick = () => (panel.hidden ? abrirPanel() : cerrarPanel());
+
+  function pintarCarrito(bump = false) {
+    carritoEl.hidden = !carrito.length;
+    document.body.classList.toggle("has-carrito", carrito.length > 0);
+    if (!carrito.length) { cerrarPanel(); return; }
+    const t = totales(carrito);
+    $("#carrito-n").textContent = t.prendas;
+    $("#carrito-resumen").innerHTML = `${t.prendas} prenda${t.prendas === 1 ? "" : "s"} · ${tachado(t.antes, t.total)}`;
+    $("#carrito-lista").innerHTML = carrito.map((it, i) => {
+      const m = modelos[it.mid];
+      const l = linea(it);
+      return `<li>
+        <img src="${esc(sm(m.fotos?.[0]?.src || ""))}" alt="" width="64" height="64">
+        <div><b>${esc(m.nombre)}</b><small>${esc(l.corte.nombre)} · Talla ${esc(it.talla)}${it.color ? " · " + esc(it.color) : ""} · ${it.cant} × ${fmt(l.unit)}</small></div>
+        <button type="button" data-quitar="${i}" aria-label="Quitar ${esc(m.nombre)}">✕</button>
+      </li>`;
+    }).join("");
+    $("#carrito-totales").innerHTML = `
+      ${t.ahorro ? `<div><span>Precio especial · ${pct}% menos</span><span>−${fmt(t.ahorro)}</span></div>` : `<div class="nota"><span>Sumá otra prenda y obtené ${pct ? pct + "% menos" : "precio especial"}.</span></div>`}
+      <div class="total"><span>Total</span><span>${tachado(t.antes, t.total)}</span></div>`;
+    if (bump) { carritoEl.classList.remove("is-bump"); void carritoEl.offsetWidth; carritoEl.classList.add("is-bump"); }
+  }
+  $("#carrito-lista").onclick = (e) => {
+    const b = e.target.closest("[data-quitar]");
+    if (!b) return;
+    carrito.splice(+b.dataset.quitar, 1);
+    guardarCarrito();
+    pintarCarrito();
+  };
+
+  const toast = (txt) => {
+    const t = $("#toast");
+    t.textContent = txt;
+    t.classList.add("is-on");
+    clearTimeout(toast.t);
+    toast.t = setTimeout(() => t.classList.remove("is-on"), 2200);
+  };
+
+  // Seguir comprando: guarda la prenda y vuelve a la página
+  $("#btn-seguir").onclick = () => {
+    const faltan = faltaPrenda();
+    decirFalta($("#error"), faltan);
+    if (faltan.length) return;
+    carrito.push(itemActual());
+    guardarCarrito();
+    sheet.close();
+    pintarCarrito(true);
+    toast(`Agregado a tu pedido: ${estado.m.nombre}`);
+  };
+
+  function mensaje(items, datos) {
+    const t = totales(items);
     const lineas = [
-      foto,
-      ``,
       `¡Hola ${T.marca || "Oso Tees"}! Quiero hacer este pedido:`,
       ``,
-      `*Modelo:* ${m.nombre}`,
-      `*Colección:* ${m.col.nombre}`,
-      `*Corte:* ${corte.nombre}`,
-      estado.color ? `*Color:* ${estado.color}` : null,
-      `*Talla:* ${estado.talla}`,
-      `*Cantidad:* ${estado.cant}`,
-      `*Precio por prenda:* ${fmt(precioUnit())}`,
-      corteActual()?.pack && estado.cant >= corteActual().pack.cantidad ? `*Pack:* ${corteActual().pack.cantidad} por ${fmt(corteActual().pack.precio)}` : null,
-      `*Total:* ${fmt(total())} (sin envío)`,
-      promoOn && estado.cant >= minPromo ? `*${P.nombre || "Promo"}:* aplica (${estado.cant} prendas)` : null,
+    ];
+    items.forEach((it, i) => {
+      const m = modelos[it.mid];
+      const l = linea(it);
+      lineas.push(
+        `*${i + 1}. ${m.nombre}* (${m.col.nombre})`,
+        `   ${l.corte.nombre} · Talla ${it.talla}${it.color ? " · " + it.color : ""} · ${it.cant} × ${fmt(l.unit)}${l.packs ? ` · ${l.corte.nombre} ${l.corte.pack.cantidad} por ${fmt(l.corte.pack.precio)}` : ""}`,
+        `   ${new URL("#" + m.id, location.href).href}`,
+      );
+    });
+    lineas.push(
+      ``,
+      `*Prendas:* ${t.prendas}`,
+      t.ahorro ? `*Precio especial (${pct}% menos):* −${fmt(t.ahorro)}` : null,
+      `*Total:* ${fmt(t.total)} (sin envío)`,
       ``,
       `*Nombre:* ${datos.nombre}`,
       `*Teléfono:* ${datos.telefono}`,
       `*Dirección de entrega:* ${datos.direccion}`,
       datos.notas ? `*Notas:* ${datos.notas}` : null,
-      ``,
-      `Ver modelo: ${linkModelo}`,
-    ].filter((l) => l !== null);
-    const num = String(T.whatsapp || "").replace(/\D/g, "");
-    location.href = `https://wa.me/${num}?text=${encodeURIComponent(lineas.join("\n"))}`;
-  });
+    );
+    return lineas.filter((l) => l !== null).join("\n");
+  }
+  function enviar(items, datos) {
+    store.set("osoDatos", { nombre: datos.nombre, telefono: datos.telefono, direccion: datos.direccion });
+    const texto = mensaje(items, datos);
+    carrito = [];
+    guardarCarrito();
+    pintarCarrito();
+    location.href = `https://wa.me/${numWa}?text=${encodeURIComponent(texto)}`;
+  }
 
-  // ---------- Links directos (#coleccion o #modelo) ----------
-  // Si el modelo se abre desde Diseños, la página no salta a la colección detrás de la ficha.
-  let sinSalto = false;
-  document.addEventListener("click", (e) => {
-    if (e.target.closest("#disenos a[href^='#'], #reel-col a[href^='#']")) sinSalto = true;
-  }, true);
+  // Ordenar desde la ficha: esta prenda + lo que ya está en el pedido
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const { datos, faltan } = leerDatos(form, $("#error"));
+    const todo = [...faltaPrenda(), ...faltan];
+    decirFalta($("#error"), todo);
+    if (todo.length) return;
+    enviar([...carrito, itemActual()], datos);
+  });
+  // Ordenar desde la pestaña
+  $("#carrito-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const { datos, faltan } = leerDatos($("#carrito-form"));
+    decirFalta($("#carrito-error"), faltan);
+    if (faltan.length || !carrito.length) return;
+    enviar(carrito, datos);
+  });
+  pintarCarrito();
+
+  // ---------- Links directos (#coleccion, #modelo, #personalizar) ----------
   function route() {
     if (!introDone) return;
     const id = decodeURIComponent(location.hash.slice(1));
-    const quieto = sinSalto;
-    sinSalto = false;
     if (modelos[id]) {
-      abrirColeccion(modelos[id].col, !quieto && !sheet.open && $("#modelos").hidden);
       abrirModelo(modelos[id]);
     } else if (id === "personalizar") {
       if (sheet.open) sheet.close();
+      cerrarColeccion();
       abrirPersonalizar();
     } else if (colPorId[id] && !colPorId[id].proximamente && !colPorId[id].personalizar) {
       if (sheet.open) sheet.close();
       abrirColeccion(colPorId[id]);
-    } else if (sheet.open) {
-      sheet.close();
+    } else {
+      if (sheet.open) sheet.close();
     }
   }
   addEventListener("hashchange", route);
