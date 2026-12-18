@@ -15,6 +15,7 @@
    - proximamente: true muestra el cuadro como "Próximo drop" (sin modelos).
    - personalizar: true muestra el cuadro que despliega el formulario de pedido personalizado.
    - precio: ya no se usa; los precios van por corte y talla en config.js → cortes.
+   - fotos[].color (opcional): al elegir ese color en la ficha, la galería salta a su primera foto.
    - destacada: true no sale entre los cuadros de Colecciones: tiene su propia sección (Mood navideño).
    - personaliza (opcional, en un modelo): pide un texto para estampar (ej. el nombre de la familia).
    - diseno (opcional, en un modelo): foto que se usa en la sección Diseños.
@@ -240,6 +241,28 @@ window.COLECCIONES = [
           { vista: "Espalda", src: "img/productos/haaland-espalda.jpg" },
         ],
       },
+      {
+        id: "little-dreamer",
+        nombre: "Little Dreamer · Negra",
+        precio: 25,
+        color: "Negro",
+        diseno: "img/productos/little-dreamer-frente.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/little-dreamer-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/little-dreamer-espalda.jpg" },
+        ],
+      },
+      {
+        id: "golden-boys-club",
+        nombre: "Golden Boys Club · Negra",
+        precio: 25,
+        color: "Negro",
+        diseno: "img/productos/golden-boys-frente.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/golden-boys-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/golden-boys-espalda.jpg" },
+        ],
+      },
     ],
   },
   {
@@ -379,6 +402,82 @@ window.COLECCIONES = [
           { vista: "Espalda", src: "img/productos/adidas-desierto-espalda.jpg" },
         ],
       },
+      {
+        id: "midtown-padel-club",
+        nombre: "Midtown Padel Club",
+        precio: 25,
+        color: "Celeste o verde oscuro",
+        colores: ["Celeste", "Verde oscuro"],
+        diseno: "img/productos/midtown-celeste-frente.jpg",
+        fotos: [
+          { vista: "Celeste", color: "Celeste", src: "img/productos/midtown-celeste-frente.jpg" },
+          { vista: "Celeste", color: "Celeste", src: "img/productos/midtown-celeste-espalda.jpg" },
+          { vista: "Verde oscuro", color: "Verde oscuro", src: "img/productos/midtown-verde-frente.jpg" },
+          { vista: "Verde oscuro", color: "Verde oscuro", src: "img/productos/midtown-verde-espalda.jpg" },
+          { vista: "Diseño", src: "img/productos/midtown-celeste-diseno.jpg" },
+          { vista: "Diseño", src: "img/productos/midtown-verde-diseno.jpg" },
+        ],
+      },
+      {
+        id: "match-point",
+        nombre: "Match Point · Crema",
+        precio: 25,
+        color: "Crema",
+        diseno: "img/productos/matchpoint-espalda.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/matchpoint-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/matchpoint-espalda.jpg" },
+          { vista: "Diseño", src: "img/productos/matchpoint-diseno.jpg" },
+        ],
+      },
+      {
+        id: "freshy-grocery",
+        nombre: "Freshy Grocery · Azul",
+        precio: 25,
+        color: "Azul",
+        diseno: "img/productos/freshy-espalda.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/freshy-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/freshy-espalda.jpg" },
+          { vista: "Diseño", src: "img/productos/freshy-diseno.jpg" },
+        ],
+      },
+      {
+        id: "berlin-1994",
+        nombre: "Berlin 1994 · Negra",
+        precio: 25,
+        color: "Negro",
+        diseno: "img/productos/berlin-frente.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/berlin-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/berlin-espalda.jpg" },
+          { vista: "Diseño", src: "img/productos/berlin-diseno.jpg" },
+        ],
+      },
+      {
+        id: "meow",
+        nombre: "Meow · Negra",
+        precio: 25,
+        color: "Negro",
+        diseno: "img/productos/meow-espalda.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/meow-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/meow-espalda.jpg" },
+          { vista: "Diseño", src: "img/productos/meow-diseno.jpg" },
+        ],
+      },
+      {
+        id: "iconic-1969",
+        nombre: "Iconic 1969 · Blanca",
+        precio: 25,
+        color: "Blanco",
+        diseno: "img/productos/iconic-espalda.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/iconic-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/iconic-espalda.jpg" },
+          { vista: "Diseño", src: "img/productos/iconic-diseno.jpg" },
+        ],
+      },
     ],
   },
   {
@@ -426,6 +525,77 @@ window.COLECCIONES = [
         fotos: [
           { vista: "Frente", src: "img/productos/snoopy-frente.jpg" },
           { vista: "Espalda", src: "img/productos/snoopy-espalda.jpg" },
+        ],
+      },
+      {
+        id: "girls-who-lift",
+        nombre: "Girls Who Lift · Rosada",
+        precio: 25,
+        color: "Rosado",
+        diseno: "img/productos/girlswholift-espalda.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/girlswholift-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/girlswholift-espalda.jpg" },
+          { vista: "Diseño", src: "img/productos/girlswholift-diseno.jpg" },
+        ],
+      },
+      {
+        id: "paws",
+        nombre: "Paws · Negra",
+        precio: 25,
+        color: "Negro",
+        diseno: "img/productos/paws-frente.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/paws-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/paws-espalda.jpg" },
+          { vista: "Diseño", src: "img/productos/paws-diseno.jpg" },
+        ],
+      },
+      {
+        id: "adulting",
+        nombre: "Coffee First · Crema",
+        precio: 25,
+        color: "Crema",
+        diseno: "img/productos/adulting-espalda.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/adulting-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/adulting-espalda.jpg" },
+          { vista: "Diseño", src: "img/productos/adulting-diseno.jpg" },
+        ],
+      },
+      {
+        id: "snoopy",
+        nombre: "Snoopy · Blanca",
+        precio: 25,
+        color: "Blanco",
+        diseno: "img/productos/snoopy-espalda.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/snoopy-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/snoopy-espalda.jpg" },
+          { vista: "Diseño", src: "img/productos/snoopy-diseno.jpg" },
+        ],
+      },
+      {
+        id: "tokyo-rosa",
+        nombre: "Tokyo Flores Rosa · Negra",
+        precio: 25,
+        color: "Negro",
+        diseno: "img/productos/tokyo-rosa-frente.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/tokyo-rosa-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/tokyo-rosa-espalda.jpg" },
+          { vista: "Diseño", src: "img/productos/tokyo-rosa-diseno.jpg" },
+        ],
+      },
+      {
+        id: "tokyo-azul",
+        nombre: "Tokyo Flores Azul · Negra",
+        precio: 25,
+        color: "Negro",
+        diseno: "img/productos/tokyo-azul-frente.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/tokyo-azul-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/tokyo-azul-espalda.jpg" },
         ],
       },
     ],
