@@ -45,8 +45,7 @@ window.TIENDA = {
       { desde: 4, pct: 0.10 },
     ],
     mensajes: [
-      "Promo navideña: precio especial llevando 2 o más prendas",
-      "Y aún mejor desde 4 prendas",
+      "Diseños inspirados",
       "Envíos a todo El Salvador",
       "Entrega en 24 a 48 horas",
       "Personalizá tu camiseta con tu idea",
