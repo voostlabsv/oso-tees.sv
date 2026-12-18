@@ -364,6 +364,28 @@ window.COLECCIONES = [
           { vista: "Espalda", src: "img/productos/sport-1949-menta-espalda.jpg" },
         ],
       },
+      {
+        id: "sport-1949-roja",
+        nombre: "Clásica 1949 · Roja",
+        precio: 25,
+        color: "Roja",
+        diseno: "img/productos/sport-1949-roja-frente.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/sport-1949-roja-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/sport-1949-roja-espalda.jpg" },
+        ],
+      },
+      {
+        id: "sport-1949-blanca",
+        nombre: "Clásica 1949 · Blanca",
+        precio: 25,
+        color: "Blanca",
+        diseno: "img/productos/sport-1949-blanca-frente.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/sport-1949-blanca-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/sport-1949-blanca-espalda.jpg" },
+        ],
+      },
     ],
   },
   {
