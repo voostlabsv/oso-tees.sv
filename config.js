@@ -57,7 +57,7 @@ window.TIENDA = {
   // Con "combos", el cuadro abre un menú: el cliente elige la oferta y luego sus diseños.
   //   id: se usa en el link directo (tusitio.vercel.app/#promo-los-boys).
   //   excluir: colecciones que no salen para elegir diseños.
-  //   combos[].prendas: el corte que trae marcado cada prenda (regular, oversize o tank). El cliente lo puede cambiar.
+  //   combos[].prendas: el corte que trae marcado cada prenda (regular, oversize, tank o crop). El cliente lo puede cambiar.
   // Sin combos (o con la lista vacía) el cuadro sale como "Muy pronto".
   promos: [
     { titulo: "3 x $24.99", texto: "Tres prendas por un solo precio." },
@@ -78,10 +78,13 @@ window.TIENDA = {
       id: "las-girls",
       titulo: "Promo Navidad Las Girls",
       texto: "Para regalar o regalarte.",
-      excluir: [],
+      excluir: ["maradona", "fuchibol"],
       tallas: ["S", "M", "L", "XL"],
-      // Mismo formato que Los Boys. Cuando tengas las ofertas, agregalas aquí.
-      combos: [],
+      combos: [
+        { titulo: "2 regular", precio: 27.99, prendas: ["regular", "regular"] },
+        { titulo: "3 crop tops", precio: 39.99, prendas: ["crop", "crop", "crop"] },
+        { titulo: "1 oversized + 1 crop top", precio: 29.99, prendas: ["oversize", "crop"] },
+      ],
     },
   ],
 
