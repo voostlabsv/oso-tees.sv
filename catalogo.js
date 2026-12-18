@@ -472,6 +472,77 @@ window.COLECCIONES = [
     portada: "img/productos/marie-espalda.jpg",
     modelos: [
       {
+        id: "girls-who-lift",
+        nombre: "Girls Who Lift · Rosada",
+        precio: 25,
+        color: "Rosado",
+        diseno: "img/productos/girlswholift-espalda.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/girlswholift-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/girlswholift-espalda.jpg" },
+          { vista: "Diseño", src: "img/productos/girlswholift-diseno.jpg" },
+        ],
+      },
+      {
+        id: "paws",
+        nombre: "Paws · Negra",
+        precio: 25,
+        color: "Negro",
+        diseno: "img/productos/paws-frente.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/paws-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/paws-espalda.jpg" },
+          { vista: "Diseño", src: "img/productos/paws-diseno.jpg" },
+        ],
+      },
+      {
+        id: "adulting",
+        nombre: "Coffee First · Crema",
+        precio: 25,
+        color: "Crema",
+        diseno: "img/productos/adulting-espalda.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/adulting-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/adulting-espalda.jpg" },
+          { vista: "Diseño", src: "img/productos/adulting-diseno.jpg" },
+        ],
+      },
+      {
+        id: "snoopy",
+        nombre: "Snoopy · Blanca",
+        precio: 25,
+        color: "Blanco",
+        diseno: "img/productos/snoopy-espalda.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/snoopy-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/snoopy-espalda.jpg" },
+          { vista: "Diseño", src: "img/productos/snoopy-diseno.jpg" },
+        ],
+      },
+      {
+        id: "tokyo-rosa",
+        nombre: "Tokyo Flores Rosa · Negra",
+        precio: 25,
+        color: "Negro",
+        diseno: "img/productos/tokyo-rosa-frente.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/tokyo-rosa-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/tokyo-rosa-espalda.jpg" },
+          { vista: "Diseño", src: "img/productos/tokyo-rosa-diseno.jpg" },
+        ],
+      },
+      {
+        id: "tokyo-azul",
+        nombre: "Tokyo Flores Azul · Negra",
+        precio: 25,
+        color: "Negro",
+        diseno: "img/productos/tokyo-azul-frente.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/tokyo-azul-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/tokyo-azul-espalda.jpg" },
+        ],
+      },
+      {
         id: "marie-cutest-girl",
         nombre: "Marie Cutest Girl · Blanca",
         precio: 25,
