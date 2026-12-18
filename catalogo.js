@@ -240,6 +240,28 @@ window.COLECCIONES = [
           { vista: "Espalda", src: "img/productos/haaland-espalda.jpg" },
         ],
       },
+      {
+        id: "little-dreamer",
+        nombre: "Little Dreamer · Negra",
+        precio: 25,
+        color: "Negro",
+        diseno: "img/productos/little-dreamer-frente.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/little-dreamer-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/little-dreamer-espalda.jpg" },
+        ],
+      },
+      {
+        id: "golden-boys-club",
+        nombre: "Golden Boys Club · Negra",
+        precio: 25,
+        color: "Negro",
+        diseno: "img/productos/golden-boys-frente.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/golden-boys-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/golden-boys-espalda.jpg" },
+        ],
+      },
     ],
   },
   {
