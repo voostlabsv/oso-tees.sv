@@ -575,3 +575,98 @@ a.chip { text-decoration: none; display: inline-flex; align-items: center; }
 .gallery__tabs, .gallery__count { color: #112C00; }
 .gallery__tabs button { white-space: nowrap; color: inherit; }
 .gallery__tabs button[aria-selected="true"] { color: var(--crema); }
+
+/* ===== Arreglo navideño para regalo ===== */
+.regalo-banner {
+  --kraft: #C9A47A;
+  position: relative; overflow: hidden; display: grid; grid-template-columns: auto 1fr auto; gap: clamp(14px, 3vw, 32px); align-items: center;
+  margin-top: 16px; padding: clamp(16px, 2.4vw, 24px) clamp(20px, 3vw, 36px); border-radius: var(--r);
+  background: var(--kraft); color: #3A2614;
+}
+/* chonga roja cruzando el banner */
+.regalo-banner::before { content: ""; position: absolute; top: 0; bottom: 0; left: clamp(70px, 9vw, 110px); width: 10px; background: #A8182A; opacity: .9; }
+.regalo-banner__icono { position: relative; width: clamp(44px, 5vw, 58px); height: auto; padding: 8px; border-radius: 50%; background: #FFF6E6; color: #A8182A; }
+.regalo-banner__txt { position: relative; padding-left: 12px; }
+.regalo-banner h3 { font-size: clamp(20px, 2.4vw, 28px); }
+.regalo-banner p { margin: 4px 0 0; font-size: 15px; opacity: .85; }
+.regalo-banner__precio { display: grid; justify-items: end; text-align: right; }
+.regalo-banner__precio b { font-family: var(--display); font-weight: 400; font-size: clamp(24px, 3vw, 34px); line-height: 1; }
+.regalo-banner__precio small { font-size: 13px; opacity: .8; }
+@media (max-width: 640px) {
+  .regalo-banner { grid-template-columns: auto 1fr; }
+  .regalo-banner__precio { grid-column: 1 / -1; justify-items: start; text-align: left; padding-left: 12px; }
+  .regalo-banner::before { display: none; }
+}
+.regalo-check { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 10px; border: 1px dashed color-mix(in srgb, currentColor 40%, transparent); font-size: 15px; font-weight: 600; cursor: pointer; }
+.regalo-check input { width: 20px; height: 20px; accent-color: #A8182A; flex: 0 0 auto; }
+.regalo-check[hidden] { display: none !important; }
+
+/* ===== Combos de promo ===== */
+.combo {
+  border: 0; padding: 0; margin: auto; width: min(1100px, 100% - 24px); max-height: min(92svh, 960px);
+  border-radius: 20px; background: var(--crema); color: var(--bosque); overflow: hidden;
+}
+.combo[open] { display: flex; flex-direction: column; animation: sheetIn .45s cubic-bezier(.2, .8, .2, 1); }
+.combo::backdrop { background: rgb(17 44 0 / .6); backdrop-filter: blur(4px); }
+.combo__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: clamp(18px, 3vw, 30px) clamp(18px, 3vw, 36px) 16px; border-bottom: 1px solid var(--linea); }
+.combo__head h2 { font-size: clamp(28px, 4vw, 42px); }
+.combo__head p:last-child { margin: 8px 0 0; opacity: .75; }
+.combo__body { overflow: auto; overscroll-behavior: contain; padding: 20px clamp(18px, 3vw, 36px) 32px; }
+.combo-ofertas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.combo-oferta .pack__txt strong { font-size: 22px; font-family: var(--display); font-weight: 400; }
+.combo-estado { position: sticky; top: -20px; z-index: 2; margin: -20px calc(-1 * clamp(18px, 3vw, 36px)) 20px; padding: 14px clamp(18px, 3vw, 36px); background: var(--crema); border-bottom: 1px solid var(--linea); scroll-margin-top: 20px; }
+.combo-estado__top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
+.combo-falta { margin: 0; font-weight: 700; font-size: 16px; color: #A8182A; }
+.combo-falta.is-ok { color: var(--verde); }
+.combo-cambiar { border: 0; background: none; padding: 6px 0; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; opacity: .75; white-space: nowrap; }
+.combo-slots { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 8px; }
+.slot { display: grid; grid-template-columns: 48px 1fr auto; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 12px; border: 1px dashed var(--linea); }
+.slot.is-lleno { border-style: solid; }
+.slot img, .slot__vacio { width: 48px; height: 48px; border-radius: 9px; object-fit: cover; background: #e3e6e6; }
+.slot__vacio { display: grid; place-items: center; font-size: 22px; background: transparent; border: 1.5px dashed var(--linea); }
+.slot b { display: block; font-size: 14px; line-height: 1.25; }
+.slot small { font-size: 12px; opacity: .7; }
+.slot button { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--linea); background: transparent; cursor: pointer; font-size: 12px; }
+.combo-elegir { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(16px, 3vw, 32px); margin-bottom: 28px; padding: clamp(14px, 2.4vw, 22px); border-radius: 14px; border: 1.5px solid var(--verde); scroll-margin-top: 140px; }
+.combo-elegir img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; background: #e3e6e6; }
+.combo-elegir__form { display: grid; gap: 14px; align-content: start; }
+.combo-elegir__form h3 { font-size: clamp(22px, 2.6vw, 30px); margin-top: -8px; }
+#combo-grid .todos__grupo { margin-bottom: clamp(26px, 4vw, 40px); }
+.combo-mini { border: 0; padding: 0; background: none; text-align: left; cursor: pointer; font: inherit; color: inherit; }
+.combo-mini.is-on .mini__media { outline: 3px solid var(--verde); outline-offset: 2px; }
+.combo-form { display: grid; gap: 12px; max-width: 620px; margin: 0 auto; }
+.combo-form label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+.combo-aviso { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 20px; background: rgb(17 44 0 / .55); }
+.combo-aviso[hidden] { display: none !important; }
+.combo-aviso__box { width: min(420px, 100%); display: grid; gap: 10px; padding: 24px; border-radius: 16px; background: var(--crema); color: var(--bosque); text-align: center; box-shadow: 0 30px 60px -20px rgb(0 0 0 / .5); }
+.combo-aviso__box p { margin: 0 0 6px; font-weight: 700; font-size: 17px; }
+.combo { position: fixed; }
+@media (max-width: 760px) {
+  .combo { width: 100%; max-height: 94svh; margin: auto auto 0; border-radius: 20px 20px 0 0; }
+  .combo-ofertas { grid-template-columns: 1fr; }
+  .combo-elegir { grid-template-columns: 1fr; }
+  .combo-elegir img { max-width: 220px; }
+  #combo-grid .todos__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+[data-tema="noche"] .combo, [data-tema="noche"] .combo-estado, [data-tema="noche"] .combo-aviso__box { background: var(--noche); color: var(--crema); }
+[data-tema="noche"] .combo { border: var(--borde); }
+[data-tema="noche"] .combo::backdrop, [data-tema="noche"] .combo-aviso { background: rgb(0 0 0 / .55); }
+[data-tema="noche"] .combo-aviso__box { border: var(--borde); }
+[data-tema="noche"] .combo-falta { color: #ffb4a6; }
+[data-tema="noche"] .combo-falta.is-ok { color: var(--crema); }
+[data-tema="noche"] .combo-elegir { border-color: var(--crema); }
+[data-tema="noche"] .combo-mini.is-on .mini__media { outline-color: var(--crema); }
+[data-tema="noche"] .regalo-check input { accent-color: var(--crema); }
+@media (max-width: 760px) {
+  .combo__head { padding-bottom: 12px; }
+  .combo__head h2 { font-size: 26px; }
+  .combo__head p:last-child { font-size: 14px; margin-top: 4px; }
+  .combo-estado { padding-top: 10px; padding-bottom: 10px; }
+  .combo-estado__top { margin-bottom: 8px; }
+  .combo-falta { font-size: 15px; }
+  .combo-slots { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .combo-slots::-webkit-scrollbar { display: none; }
+  .slot { flex: 0 0 auto; width: 200px; grid-template-columns: 40px 1fr auto; padding: 5px 6px; }
+  .slot img, .slot__vacio { width: 40px; height: 40px; }
+  .slot b { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}

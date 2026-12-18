@@ -142,7 +142,7 @@
 
   // ---------- Promos ----------
   $("#promos-grid").innerHTML = (T.promos || []).map((pr, i) => {
-    const link = pr.coleccion ? `#${esc(pr.coleccion)}` : "";
+    const link = pr.combos?.length && pr.id ? `#promo-${esc(pr.id)}` : pr.coleccion ? `#${esc(pr.coleccion)}` : "";
     const tag = link ? "Ver promo →" : "Muy pronto";
     const inner = `<span class="promo-box__num">0${i + 1}</span>
       <img class="promo-box__sello" src="img/marca/cabeza-mono-crema.png" alt="" width="477" height="477" loading="lazy">
@@ -171,6 +171,23 @@
     </a>`;
     observar($("#mood"));
   } else $("#mood").remove();
+
+  // ---------- Arreglo navideño para regalo ----------
+  const R = T.regalo?.activo ? T.regalo : null;
+  const regaloTxt = R ? `Para regalo: ${R.titulo.replace(/ disponible$/i, "").toLowerCase()} (+${fmt(R.precio)})` : "";
+  if (R && $("#regalo-banner")) {
+    $("#regalo-banner").innerHTML = `
+      <svg class="regalo-banner__icono" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 20h32v22H8zM5 13h38v7H5zM24 13v29M24 13c-3-7-12-8-12-3s9 3 12 3c3 0 12 2 12-3s-9-4-12 3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>
+      <div class="regalo-banner__txt"><h3>${esc(R.titulo)}</h3><p>${esc(R.texto || "")}</p></div>
+      <div class="regalo-banner__precio"><b>+${fmt(R.precio)}</b><small>Marcá “Para regalo” al pedir</small></div>`;
+    observar($("#regalo-banner").parentElement);
+  } else $("#regalo-banner")?.parentElement.remove();
+  [["#f-regalo-l"], ["#ce-regalo-l"]].forEach(([sel]) => {
+    const l = $(sel);
+    if (!l) return;
+    l.hidden = !R;
+    l.querySelector("span").textContent = regaloTxt;
+  });
 
   // ---------- Colección en ventana ----------
   const coldlg = $("#coldlg");
@@ -474,7 +491,7 @@
     };
   }
 
-  const itemActual = () => ({ mid: estado.m.id, corte: estado.corte, color: estado.color, talla: estado.talla, cant: estado.cant, estampa: estado.m.personaliza ? $("#f-estampa-in").value.trim() : "" });
+  const itemActual = () => ({ mid: estado.m.id, corte: estado.corte, color: estado.color, talla: estado.talla, cant: estado.cant, estampa: estado.m.personaliza ? $("#f-estampa-in").value.trim() : "", regalo: !!R && $("#f-regalo").checked });
   const precioUnit = () => precioDe(estado.corte, estado.talla, estado.m);
   const corteActual = () => cortes.find((c) => c.id === estado.corte);
   const tallasDe = (corteId) => {
@@ -566,6 +583,7 @@
     $("#f-estampa").hidden = !m.personaliza;
     $("#estampa-txt").textContent = m.personaliza ? `${m.personaliza} (opcional, lo confirmamos por WhatsApp)` : "";
     $("#f-estampa-in").value = "";
+    $("#f-regalo").checked = false;
     pintarTallas();
     cargarDatos();
     resumen();
@@ -629,7 +647,7 @@
       const l = linea(it);
       return `<li>
         <img src="${esc(sm(m.fotos?.[0]?.src || ""))}" alt="" width="64" height="64">
-        <div><b>${esc(m.nombre)}</b><small>${esc(l.corte.nombre)} · Talla ${esc(it.talla)}${it.color ? " · " + esc(it.color) : ""}${it.estampa ? " · “" + esc(it.estampa) + "”" : ""} · ${it.cant} × ${fmt(l.unit)}</small></div>
+        <div><b>${esc(m.nombre)}</b><small>${esc(l.corte.nombre)} · Talla ${esc(it.talla)}${it.color ? " · " + esc(it.color) : ""}${it.estampa ? " · “" + esc(it.estampa) + "”" : ""}${it.regalo ? " · Para regalo" : ""} · ${it.cant} × ${fmt(l.unit)}</small></div>
         <button type="button" data-quitar="${i}" aria-label="Quitar ${esc(m.nombre)}">✕</button>
       </li>`;
     }).join("");
@@ -667,6 +685,11 @@
     toast(`Agregado a tu pedido: ${estado.m.nombre}`);
   };
 
+  // Aviso de regalo para el mensaje: no se suma al total, se ofrece por WhatsApp.
+  function lineaRegalo(items) {
+    const n = items.filter((it) => it.regalo).reduce((k, it) => k + (it.cant || 1), 0);
+    return n && R ? `*🎁 Arreglo navideño para regalo:* ${n} prenda${n === 1 ? "" : "s"} (+${fmt(R.precio)} c/u, no incluido en el total)` : null;
+  }
   function mensaje(items, datos) {
     const t = totales(items);
     const lineas = [
@@ -680,6 +703,7 @@
         `*${i + 1}. ${m.nombre}* (${m.col.nombre})`,
         `   ${l.corte.nombre} · Talla ${it.talla}${it.color ? " · " + it.color : ""} · ${it.cant} × ${fmt(l.unit)}${l.packs ? ` · ${l.corte.nombre} ${l.corte.pack.cantidad} por ${fmt(l.corte.pack.precio)}` : ""}`,
         it.estampa ? `   Nombre a estampar: ${it.estampa}` : null,
+        it.regalo ? `   🎁 ${regaloTxt}` : null,
         `   ${new URL("#" + m.id, location.href).href}`,
       );
     });
@@ -688,6 +712,7 @@
       `*Prendas:* ${t.prendas}`,
       t.ahorro ? `*Precio especial:* −${fmt(t.ahorro)}` : null,
       `*Total:* ${fmt(t.total)} (sin envío)`,
+      lineaRegalo(items),
       ``,
       `*Nombre:* ${datos.nombre}`,
       `*Teléfono:* ${datos.telefono}`,
@@ -724,11 +749,237 @@
   });
   pintarCarrito();
 
-  // ---------- Links directos (#coleccion, #modelo, #personalizar) ----------
+  // ---------- Combos de promo (Xmas Deal → Los Boys / Las Girls) ----------
+  // Paso 1: el cliente elige la oferta. Paso 2: elige un diseño por prenda (el corte ya viene marcado
+  // pero lo puede cambiar). No puede salir sin un aviso hasta completar el pedido.
+  const comboDlg = $("#combo");
+  const promoPorId = Object.fromEntries((T.promos || []).filter((pr) => pr.id && pr.combos?.length).map((pr) => ["promo-" + pr.id, pr]));
+  const ordenCombo = ["tank", "oversize", "regular"];
+  const cortesCombo = ordenCombo.map((id) => cortes.find((c) => c.id === id)).filter(Boolean);
+  const numTxt = ["", "", "dos", "tres", "cuatro", "cinco", "seis"];
+  const corteTxt = (id, n) => {
+    if (id === "tank") return n === 1 ? "un tank top" : `${numTxt[n] || n} tank tops`;
+    if (id === "oversize") return n === 1 ? "una oversized" : `${numTxt[n] || n} oversized`;
+    if (id === "regular") return n === 1 ? "una regular" : `${numTxt[n] || n} regulares`;
+    const c = cortes.find((x) => x.id === id);
+    return `${n} ${(c?.nombre || id).toLowerCase()}`;
+  };
+  const corteNombre = (id) => cortes.find((c) => c.id === id)?.nombre || id;
+  const unirY = (l) => l.length > 1 ? l.slice(0, -1).join(", ") + " y " + l[l.length - 1] : l[0] || "";
+  let combo = null; // { pr, oferta, items: [{ mid, corte, talla, color, estampa, regalo }], sel }
+
+  // Qué prendas del combo faltan: cada prenda elegida llena el espacio de su corte (o el primero libre).
+  function faltantes() {
+    const rest = [...combo.oferta.prendas];
+    combo.items.forEach((it) => { const i = rest.indexOf(it.corte); rest.splice(i >= 0 ? i : 0, 1); });
+    return rest;
+  }
+  function textoFalta(rest) {
+    const cuenta = {};
+    rest.forEach((c) => (cuenta[c] = (cuenta[c] || 0) + 1));
+    const partes = Object.entries(cuenta).map(([c, n]) => corteTxt(c, n));
+    return (rest.length === 1 ? "Te falta " : "Te faltan ") + unirY(partes);
+  }
+
+  function abrirCombo(pr) {
+    combo = { pr, oferta: null, items: [], sel: null };
+    $("#combo-titulo").textContent = pr.titulo;
+    $("#combo-sub").textContent = "Elegí tu oferta y después tus diseños.";
+    $("#combo-ofertas").innerHTML = pr.combos.map((o, i) => `<button type="button" class="pack combo-oferta" data-i="${i}">
+        <span class="pack__num">${o.prendas.length}</span>
+        <span class="pack__txt"><b>${esc(o.titulo)}</b><small>por <strong>${fmt(o.precio)}</strong></small></span>
+        <span class="pack__cta">Elegir diseños →</span>
+      </button>`).join("");
+    $("#combo-ofertas").hidden = false;
+    $("#combo-paso2").hidden = true;
+    $("#combo-aviso").hidden = true;
+    if (!comboDlg.open) comboDlg.showModal();
+    $("#combo-body").scrollTop = 0;
+  }
+  $("#combo-ofertas").onclick = (e) => {
+    const b = e.target.closest(".combo-oferta");
+    if (!b) return;
+    combo.oferta = combo.pr.combos[+b.dataset.i];
+    combo.items = [];
+    $("#combo-sub").textContent = `${combo.oferta.titulo} por ${fmt(combo.oferta.precio)}. Seleccioná tus diseños.`;
+    $("#combo-ofertas").hidden = true;
+    $("#combo-paso2").hidden = false;
+    pintarGridCombo();
+    cerrarElegir();
+    pintarCombo();
+    $("#combo-body").scrollTop = 0;
+  };
+  $("#combo-cambiar").onclick = () => abrirCombo(combo.pr);
+
+  function pintarGridCombo() {
+    const fuera = combo.pr.excluir || [];
+    $("#combo-grid").innerHTML = grupos.filter(({ c }) => !fuera.includes(c.id)).map(({ c, lista }) => `<div class="todos__grupo">
+        <div class="todos__titulo"><h3>${esc(c.nombre)}</h3><span>${lista.length} diseño${lista.length === 1 ? "" : "s"}</span></div>
+        <div class="todos__grid">${lista.map((m) => `<button type="button" class="mini combo-mini" data-mid="${esc(m.id)}">
+          <span class="mini__media"><img src="${esc(sm(disenoDe(m)))}" alt="" loading="lazy" width="640" height="640"></span>
+          <span class="mini__name">${esc(m.nombre)}</span>
+        </button>`).join("")}</div>
+      </div>`).join("");
+  }
+
+  function pintarCombo() {
+    const rest = faltantes();
+    const completo = !rest.length;
+    $("#combo-falta").textContent = completo ? "¡Combo completo! Llená tus datos y pedilo." : textoFalta(rest);
+    $("#combo-falta").classList.toggle("is-ok", completo);
+    $("#combo-slots").innerHTML = combo.items.map((it, i) => {
+      const m = modelos[it.mid];
+      return `<li class="slot is-lleno">
+        <img src="${esc(sm(disenoDe(m)))}" alt="" width="56" height="56">
+        <span><b>${esc(m.nombre)}</b><small>${esc(corteNombre(it.corte))} · Talla ${esc(it.talla)}${it.color ? " · " + esc(it.color) : ""}${it.estampa ? " · “" + esc(it.estampa) + "”" : ""}${it.regalo ? " · Para regalo" : ""}</small></span>
+        <button type="button" data-quitar="${i}" aria-label="Quitar ${esc(m.nombre)}">✕</button>
+      </li>`;
+    }).join("") + rest.map((c) => `<li class="slot">
+        <span class="slot__vacio" aria-hidden="true">+</span>
+        <span><b>${esc(corteNombre(c))}</b><small>Elegí un diseño abajo</small></span>
+      </li>`).join("");
+    $("#combo-grid").hidden = completo;
+    $("#combo-form").hidden = !completo;
+    if (completo) {
+      cerrarElegir();
+      const regalos = combo.items.filter((it) => it.regalo).length;
+      $("#combo-resumen").innerHTML = `
+        <div><span>${esc(combo.oferta.titulo)}</span><span>${fmt(combo.oferta.precio)}</span></div>
+        ${regalos && R ? `<div class="sub"><span>Arreglo para regalo (${regalos}), lo confirmamos por WhatsApp</span><span>+${fmt(R.precio)} c/u</span></div>` : ""}
+        <div class="total"><span>Total del combo</span><span>${fmt(combo.oferta.precio)}</span></div>`;
+      const g = store.get("osoDatos") || {};
+      const f = $("#combo-form").elements;
+      ["nombre", "telefono", "direccion"].forEach((k) => { if (g[k] && !f[k].value) f[k].value = g[k]; });
+    }
+  }
+  $("#combo-slots").onclick = (e) => {
+    const b = e.target.closest("[data-quitar]");
+    if (!b) return;
+    combo.items.splice(+b.dataset.quitar, 1);
+    pintarCombo();
+  };
+
+  // Elegir corte, talla, color... de un diseño
+  function cerrarElegir() {
+    $("#combo-elegir").hidden = true;
+    $("#combo-grid").querySelectorAll(".combo-mini").forEach((x) => x.classList.remove("is-on"));
+    if (combo) combo.sel = null;
+  }
+  function pintarTallasCombo() {
+    const sel = combo.sel;
+    const permitidas = tallasDe(sel.corte);
+    if (sel.talla && !permitidas.includes(sel.talla)) sel.talla = null;
+    opciones($("#ce-talla"), permitidas.map((t) => ({ id: t, nombre: t })), sel.talla, (id) => { sel.talla = id; $("#ce-error").textContent = ""; });
+  }
+  $("#combo-grid").onclick = (e) => {
+    const b = e.target.closest(".combo-mini");
+    if (!b) return;
+    const m = modelos[b.dataset.mid];
+    combo.sel = { mid: m.id, corte: faltantes()[0] || combo.oferta.prendas[0], talla: null, color: null };
+    const sel = combo.sel;
+    $("#combo-grid").querySelectorAll(".combo-mini").forEach((x) => x.classList.toggle("is-on", x === b));
+    $("#ce-img").src = sm(disenoDe(m));
+    $("#ce-col").textContent = `Colección ${m.col.nombre}`;
+    $("#ce-nombre").textContent = m.nombre;
+    $("#ce-error").textContent = "";
+    opciones($("#ce-corte"), cortesCombo, sel.corte, (id) => { sel.corte = id; pintarTallasCombo(); });
+    const colores = m.colores || [];
+    $("#ce-color-f").hidden = !colores.length;
+    opciones($("#ce-color"), colores.map((c) => ({ id: c, nombre: c })), null, (id) => { sel.color = id; $("#ce-error").textContent = ""; });
+    $("#ce-estampa-f").hidden = !m.personaliza;
+    $("#ce-estampa-txt").textContent = m.personaliza ? `${m.personaliza} (opcional)` : "";
+    $("#ce-estampa").value = "";
+    $("#ce-regalo").checked = false;
+    pintarTallasCombo();
+    $("#combo-elegir").hidden = false;
+    // Sube hasta el cuadro de elegir, debajo de la barra fija de lo que falta.
+    const body = $("#combo-body"), el = $("#combo-elegir");
+    const y = el.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - $("#combo-estado-box").offsetHeight - 4;
+    body.scrollTo({ top: Math.max(0, y), behavior: reduce ? "auto" : "smooth" });
+  };
+  $("#ce-cancelar").onclick = cerrarElegir;
+  $("#ce-agregar").onclick = () => {
+    const sel = combo.sel, m = modelos[sel.mid];
+    const faltan = [];
+    if (m.colores?.length && !sel.color) faltan.push("el color");
+    if (!sel.talla) faltan.push("la talla");
+    decirFalta($("#ce-error"), faltan);
+    if (faltan.length) return;
+    combo.items.push({ ...sel, estampa: m.personaliza ? $("#ce-estampa").value.trim() : "", regalo: !!R && $("#ce-regalo").checked });
+    cerrarElegir();
+    pintarCombo();
+    toast(`Agregado al combo: ${m.nombre}`);
+    $("#combo-estado-box").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  };
+
+  // Salir: si ya eligió oferta y no ha pedido, avisa lo que falta.
+  function cerrarCombo() {
+    comboDlg.close();
+    if (promoPorId[location.hash.slice(1)]) history.replaceState(null, "", "#promos");
+  }
+  function intentarSalir() {
+    if (!combo?.oferta) return cerrarCombo();
+    const rest = faltantes();
+    $("#combo-aviso-txt").textContent = rest.length
+      ? `${textoFalta(rest)} para completar tu combo.`
+      : "Tu combo está listo: solo falta enviarlo por WhatsApp.";
+    $("#combo-aviso").hidden = false;
+    $("#combo-seguir").focus();
+  }
+  $("#combo-cerrar").onclick = intentarSalir;
+  comboDlg.addEventListener("cancel", (e) => { e.preventDefault(); if ($("#combo-aviso").hidden) intentarSalir(); else $("#combo-aviso").hidden = true; });
+  comboDlg.addEventListener("click", (e) => { if (e.target === comboDlg) intentarSalir(); });
+  $("#combo-seguir").onclick = () => { $("#combo-aviso").hidden = true; };
+  $("#combo-salir").onclick = () => { $("#combo-aviso").hidden = true; combo = null; cerrarCombo(); };
+
+  $("#combo-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const { datos, faltan } = leerDatos($("#combo-form"));
+    decirFalta($("#combo-error"), faltan);
+    if (faltan.length || faltantes().length) return;
+    const prev = store.get("osoDatos") || {};
+    store.set("osoDatos", { ...prev, nombre: datos.nombre, telefono: datos.telefono, direccion: datos.direccion });
+    const o = combo.oferta;
+    const lineas = [
+      `🎄 *PROMO NAVIDEÑA · ${combo.pr.titulo.replace(/^promo navidad\s*/i, "").toUpperCase()}*`,
+      ``,
+      `¡Hola ${T.marca || "Oso Tees"}! Quiero el combo *${o.titulo} por ${fmt(o.precio)}*:`,
+      ``,
+    ];
+    combo.items.forEach((it, i) => {
+      const m = modelos[it.mid];
+      lineas.push(
+        `*${i + 1}. ${m.nombre}* (${m.col.nombre})`,
+        `   ${corteNombre(it.corte)} · Talla ${it.talla}${it.color ? " · " + it.color : ""}`,
+        it.estampa ? `   Nombre a estampar: ${it.estampa}` : null,
+        it.regalo ? `   🎁 ${regaloTxt}` : null,
+        `   ${new URL("#" + m.id, location.href).href}`,
+      );
+    });
+    lineas.push(
+      ``,
+      `*Total del combo:* ${fmt(o.precio)} (sin envío)`,
+      lineaRegalo(combo.items),
+      ``,
+      `*Nombre:* ${datos.nombre}`,
+      `*Teléfono:* ${datos.telefono}`,
+      `*Dirección de entrega:* ${datos.direccion}`,
+      datos.notas ? `*Notas:* ${datos.notas}` : null,
+    );
+    combo = null;
+    cerrarCombo();
+    location.href = `https://wa.me/${numWa}?text=${encodeURIComponent(lineas.filter((l) => l !== null).join("\n"))}`;
+  });
+
+  // ---------- Links directos (#coleccion, #modelo, #personalizar, #promo-...) ----------
   function route() {
     if (!introDone) return;
     const id = decodeURIComponent(location.hash.slice(1));
-    if (modelos[id]) {
+    if (promoPorId[id]) {
+      if (sheet.open) sheet.close();
+      cerrarColeccion();
+      abrirCombo(promoPorId[id]);
+    } else if (modelos[id]) {
       abrirModelo(modelos[id]);
     } else if (id === "personalizar") {
       if (sheet.open) sheet.close();
