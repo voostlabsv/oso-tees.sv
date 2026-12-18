@@ -410,6 +410,30 @@ window.COLECCIONES = [
         ],
       },
       {
+        id: "meow",
+        nombre: "Meow · Negra",
+        precio: 25,
+        color: "Negro",
+        diseno: "img/productos/meow-espalda.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/meow-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/meow-espalda.jpg" },
+          { vista: "Diseño", src: "img/productos/meow-diseno.jpg" },
+        ],
+      },
+      {
+        id: "iconic-1969",
+        nombre: "Iconic 1969 · Blanca",
+        precio: 25,
+        color: "Blanco",
+        diseno: "img/productos/iconic-espalda.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/iconic-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/iconic-espalda.jpg" },
+          { vista: "Diseño", src: "img/productos/iconic-diseno.jpg" },
+        ],
+      },
+      {
         id: "nb-runners",
         nombre: "Runners · Blanca",
         precio: 25,
