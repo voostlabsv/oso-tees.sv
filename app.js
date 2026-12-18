@@ -867,7 +867,8 @@
   }
   function pintarTallasCombo() {
     const sel = combo.sel;
-    const permitidas = tallasDe(sel.corte);
+    const soloCombo = combo.pr.tallas;
+    const permitidas = tallasDe(sel.corte).filter((t) => !soloCombo || soloCombo.includes(t));
     if (sel.talla && !permitidas.includes(sel.talla)) sel.talla = null;
     opciones($("#ce-talla"), permitidas.map((t) => ({ id: t, nombre: t })), sel.talla, (id) => { sel.talla = id; $("#ce-error").textContent = ""; });
   }

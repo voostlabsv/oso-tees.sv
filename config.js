@@ -66,6 +66,8 @@ window.TIENDA = {
       titulo: "Promo Navidad Los Boys",
       texto: "Para regalar o regalarte.",
       excluir: ["para-las-girls"],
+      // Tallas que se pueden elegir en estos combos (fuera de los combos se venden todas).
+      tallas: ["S", "M", "L", "XL"],
       combos: [
         { titulo: "1 tank top + 1 oversized", precio: 28.99, prendas: ["tank", "oversize"] },
         { titulo: "3 oversized", precio: 49.99, prendas: ["oversize", "oversize", "oversize"] },
@@ -77,6 +79,7 @@ window.TIENDA = {
       titulo: "Promo Navidad Las Girls",
       texto: "Para regalar o regalarte.",
       excluir: [],
+      tallas: ["S", "M", "L", "XL"],
       // Mismo formato que Los Boys. Cuando tengas las ofertas, agregalas aquí.
       combos: [],
     },
