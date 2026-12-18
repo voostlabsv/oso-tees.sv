@@ -504,3 +504,41 @@ a.promo-box:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -18px r
   .coldlg .card__cta { display: none; }
 }
 [data-tema="noche"] .band--promos + .band { border-top: 0; }
+
+/* ===== Mood navideño ===== */
+.band--mood { padding-top: 20px; padding-bottom: 0; }
+[data-tema="noche"] .band--promos + .band--mood + .band { border-top: 0; }
+.mood {
+  --rojo: #A8182A;
+  position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(20px, 3vw, 40px); align-items: center;
+  padding: clamp(26px, 4vw, 52px); border-radius: var(--r); text-decoration: none; color: var(--crema);
+  background: radial-gradient(120% 90% at 0% 0%, #C42A35 0%, var(--rojo) 45%, #7A0F1D 100%);
+  transition: transform .4s cubic-bezier(.2, .8, .2, 1), box-shadow .4s;
+}
+/* patrón de marca de fondo */
+.mood::before {
+  content: ""; position: absolute; inset: -40%; z-index: -1; opacity: .09; transform: rotate(-12deg);
+  background: url("img/marca/script-mono-crema.png") 0 0 / 190px auto repeat;
+}
+a.mood:hover { transform: translateY(-4px); box-shadow: 0 24px 50px -22px rgb(122 15 29 / .7); }
+.mood__txt { display: grid; justify-items: start; gap: 12px; }
+.mood__logo { width: clamp(64px, 7vw, 92px); height: auto; }
+.mood h2 { font-size: clamp(40px, 6vw, 68px); line-height: .95; }
+.mood p { margin: 0; max-width: 40ch; font-size: 16px; opacity: .85; }
+.mood__cta { margin-top: 6px; padding: 9px 18px; border-radius: 99px; background: var(--crema); color: #7A0F1D; font-family: var(--serif); font-weight: 700; font-size: 15px; letter-spacing: .14em; text-transform: uppercase; }
+.mood__fotos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.mood__fotos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; box-shadow: 0 14px 30px -16px rgb(0 0 0 / .6); transition: transform .8s cubic-bezier(.2, .8, .2, 1); }
+.mood__fotos img:nth-child(odd) { transform: rotate(-2deg); }
+.mood__fotos img:nth-child(even) { transform: rotate(2deg) translateY(10px); }
+a.mood:hover .mood__fotos img { transform: none; }
+@media (max-width: 760px) {
+  .mood { grid-template-columns: 1fr; }
+  .mood__fotos { gap: 8px; }
+}
+
+/* Nombre a estampar */
+.estampa { display: grid; gap: 6px; font-size: 14px; opacity: .95; }
+.estampa input { font: inherit; font-size: 16px; color: var(--bosque); padding: 12px 14px; border-radius: 10px; border: 1px solid var(--linea); background: #fff; }
+.estampa input:focus { outline: 2px solid var(--verde); border-color: var(--verde); }
+[data-tema="noche"] .estampa input { background: var(--noche); color: var(--crema); border: var(--borde); }
+[data-tema="noche"] .estampa input:focus { outline: 1.5px solid var(--crema); border-color: var(--crema); }

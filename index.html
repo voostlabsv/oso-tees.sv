@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Yellowtail&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
-  <script>try { if (localStorage.getItem("osoTema") === "noche") document.documentElement.dataset.tema = "noche"; } catch {}</script>
+  <script>try { if (localStorage.getItem("osoTema") !== "dia") document.documentElement.dataset.tema = "noche"; } catch {}</script>
 </head>
 <body class="is-intro">
   <!-- CINTA DE PROMO (textos en config.js → promo) -->
@@ -68,11 +68,16 @@
     <section class="band band--crema band--promos" id="promos">
       <div class="wrap">
         <div class="head">
-          <h2>Promos</h2>
+          <h2>Xmas Deal</h2>
           <p>Ofertas especiales de temporada.</p>
         </div>
         <div class="promos" id="promos-grid"></div>
       </div>
+    </section>
+
+    <!-- MOOD NAVIDEÑO (colección con destacada: true en catalogo.js) -->
+    <section class="band band--crema band--mood" id="mood">
+      <div class="wrap" id="mood-wrap"></div>
     </section>
 
     <!-- COLECCIONES (CUADROS) -->
@@ -247,6 +252,11 @@
         <fieldset id="f-color" hidden>
           <legend>Color</legend>
           <div class="opts" id="o-color"></div>
+        </fieldset>
+
+        <fieldset id="f-estampa" hidden>
+          <legend>Nombre a estampar</legend>
+          <label class="estampa"><span id="estampa-txt"></span><input name="estampa" id="f-estampa-in" maxlength="40" placeholder="Ej: Familia Rivas" /></label>
         </fieldset>
 
         <fieldset>

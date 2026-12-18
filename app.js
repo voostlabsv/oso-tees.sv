@@ -109,7 +109,7 @@
   const observar = (root) => root.querySelectorAll(".reveal").forEach((el, i) => { el.style.transitionDelay = `${(i % 3) * 90}ms`; revealer.observe(el); });
 
   // ---------- Cuadros de colección ----------
-  $("#tiles").innerHTML = C.map((c) => {
+  $("#tiles").innerHTML = C.filter((c) => !c.destacada).map((c) => {
     if (c.personalizar) {
       return `<a class="tile tile--soon tile--custom reveal" href="#personalizar" id="tile-custom" aria-controls="personalizar" aria-expanded="false">
         <img class="sello" src="img/marca/sello-mono-crema.png" alt="" width="648" height="657">
@@ -145,6 +145,23 @@
   if (!(T.promos || []).length) $("#promos").remove(); else observar($("#promos-grid"));
 
   observar($("#como-comprar"));
+
+  // ---------- Mood navideño (colección destacada) ----------
+  const mood = C.find((c) => c.destacada && (c.modelos || []).length);
+  if (mood) {
+    const n = mood.modelos.length;
+    const fotos = mood.modelos.slice(0, 4).map((m) => sm(m.diseno || m.fotos?.[0]?.src || ""));
+    $("#mood-wrap").innerHTML = `<a class="mood reveal" href="#${esc(mood.id)}">
+      <div class="mood__txt">
+        <img class="mood__logo" src="img/marca/apilado-mono-crema.png" alt="Oso Tees" loading="lazy">
+        <h2>${esc(mood.nombre)}</h2>
+        <p>${esc(mood.descripcion || "")}</p>
+        <span class="mood__cta">${n} modelo${n === 1 ? "" : "s"} · Ver colección →</span>
+      </div>
+      <div class="mood__fotos">${fotos.map((s) => `<img src="${esc(s)}" alt="" loading="lazy">`).join("")}</div>
+    </a>`;
+    observar($("#mood"));
+  } else $("#mood").remove();
 
   // ---------- Colección en ventana ----------
   const coldlg = $("#coldlg");
@@ -390,7 +407,7 @@
     };
   }
 
-  const itemActual = () => ({ mid: estado.m.id, corte: estado.corte, color: estado.color, talla: estado.talla, cant: estado.cant });
+  const itemActual = () => ({ mid: estado.m.id, corte: estado.corte, color: estado.color, talla: estado.talla, cant: estado.cant, estampa: estado.m.personaliza ? $("#f-estampa-in").value.trim() : "" });
   const precioUnit = () => precioDe(estado.corte, estado.talla, estado.m);
   const corteActual = () => cortes.find((c) => c.id === estado.corte);
   const tallasDe = (corteId) => {
@@ -473,6 +490,9 @@
     const colores = m.colores || [];
     $("#f-color").hidden = !colores.length;
     opciones($("#o-color"), colores.map((c) => ({ id: c, nombre: c })), null, (id) => { estado.color = id; $("#error").textContent = ""; });
+    $("#f-estampa").hidden = !m.personaliza;
+    $("#estampa-txt").textContent = m.personaliza ? `${m.personaliza} (opcional, lo confirmamos por WhatsApp)` : "";
+    $("#f-estampa-in").value = "";
     pintarTallas();
     cargarDatos();
     resumen();
@@ -536,7 +556,7 @@
       const l = linea(it);
       return `<li>
         <img src="${esc(sm(m.fotos?.[0]?.src || ""))}" alt="" width="64" height="64">
-        <div><b>${esc(m.nombre)}</b><small>${esc(l.corte.nombre)} · Talla ${esc(it.talla)}${it.color ? " · " + esc(it.color) : ""} · ${it.cant} × ${fmt(l.unit)}</small></div>
+        <div><b>${esc(m.nombre)}</b><small>${esc(l.corte.nombre)} · Talla ${esc(it.talla)}${it.color ? " · " + esc(it.color) : ""}${it.estampa ? " · “" + esc(it.estampa) + "”" : ""} · ${it.cant} × ${fmt(l.unit)}</small></div>
         <button type="button" data-quitar="${i}" aria-label="Quitar ${esc(m.nombre)}">✕</button>
       </li>`;
     }).join("");
@@ -586,6 +606,7 @@
       lineas.push(
         `*${i + 1}. ${m.nombre}* (${m.col.nombre})`,
         `   ${l.corte.nombre} · Talla ${it.talla}${it.color ? " · " + it.color : ""} · ${it.cant} × ${fmt(l.unit)}${l.packs ? ` · ${l.corte.nombre} ${l.corte.pack.cantidad} por ${fmt(l.corte.pack.precio)}` : ""}`,
+        it.estampa ? `   Nombre a estampar: ${it.estampa}` : null,
         `   ${new URL("#" + m.id, location.href).href}`,
       );
     });
