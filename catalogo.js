@@ -350,6 +350,36 @@ window.COLECCIONES = [
     portada: "img/productos/nb-sportsclub-espalda.jpg",
     modelos: [
       {
+        id: "nb-runners",
+        nombre: "Runners · Blanca",
+        precio: 25,
+        color: "Blanco",
+        fotos: [
+          { vista: "Frente", src: "img/productos/nb-runners-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/nb-runners-espalda.jpg" },
+        ],
+      },
+      {
+        id: "nb-sports-club",
+        nombre: "Sports Club · Blanca",
+        precio: 25,
+        color: "Blanco",
+        fotos: [
+          { vista: "Frente", src: "img/productos/nb-sportsclub-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/nb-sportsclub-espalda.jpg" },
+        ],
+      },
+      {
+        id: "desierto-1949",
+        nombre: "Desierto 1949 · Crema",
+        precio: 25,
+        color: "Crema",
+        fotos: [
+          { vista: "Frente", src: "img/productos/adidas-desierto-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/adidas-desierto-espalda.jpg" },
+        ],
+      },
+      {
         id: "midtown-celeste",
         nombre: "Midtown Padel Club · Celeste",
         precio: 25,
@@ -433,36 +463,6 @@ window.COLECCIONES = [
           { vista: "Diseño", src: "img/productos/iconic-diseno.jpg" },
         ],
       },
-      {
-        id: "nb-runners",
-        nombre: "Runners · Blanca",
-        precio: 25,
-        color: "Blanco",
-        fotos: [
-          { vista: "Frente", src: "img/productos/nb-runners-frente.jpg" },
-          { vista: "Espalda", src: "img/productos/nb-runners-espalda.jpg" },
-        ],
-      },
-      {
-        id: "nb-sports-club",
-        nombre: "Sports Club · Blanca",
-        precio: 25,
-        color: "Blanco",
-        fotos: [
-          { vista: "Frente", src: "img/productos/nb-sportsclub-frente.jpg" },
-          { vista: "Espalda", src: "img/productos/nb-sportsclub-espalda.jpg" },
-        ],
-      },
-      {
-        id: "desierto-1949",
-        nombre: "Desierto 1949 · Crema",
-        precio: 25,
-        color: "Crema",
-        fotos: [
-          { vista: "Frente", src: "img/productos/adidas-desierto-frente.jpg" },
-          { vista: "Espalda", src: "img/productos/adidas-desierto-espalda.jpg" },
-        ],
-      },
     ],
   },
   {
@@ -471,6 +471,47 @@ window.COLECCIONES = [
     descripcion: "Marie, Snoopy y los Ositos cariñositos, para las que se visten bonito.",
     portada: "img/productos/marie-espalda.jpg",
     modelos: [
+      {
+        id: "marie-cutest-girl",
+        nombre: "Marie Cutest Girl · Blanca",
+        precio: 25,
+        color: "Blanco",
+        diseno: "img/productos/marie-frente.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/marie-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/marie-espalda.jpg" },
+        ],
+      },
+      {
+        id: "ositos-dont-bother-negra",
+        nombre: "Osito Don't Bother · Negra",
+        precio: 25,
+        color: "Negro",
+        fotos: [
+          { vista: "Frente", src: "img/productos/ositos-negra-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/ositos-negra-espalda.jpg" },
+        ],
+      },
+      {
+        id: "ositos-dont-bother-blanca",
+        nombre: "Osito Don't Bother · Blanca",
+        precio: 25,
+        color: "Blanco",
+        fotos: [
+          { vista: "Frente", src: "img/productos/ositos-blanca-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/ositos-blanca-espalda.jpg" },
+        ],
+      },
+      {
+        id: "snoopy-1949",
+        nombre: "Snoopy 1949 · Crema",
+        precio: 25,
+        color: "Crema",
+        fotos: [
+          { vista: "Frente", src: "img/productos/snoopy-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/snoopy-espalda.jpg" },
+        ],
+      },
       {
         id: "girls-who-lift",
         nombre: "Girls Who Lift · Rosada",
@@ -540,47 +581,6 @@ window.COLECCIONES = [
         fotos: [
           { vista: "Frente", src: "img/productos/tokyo-azul-frente.jpg" },
           { vista: "Espalda", src: "img/productos/tokyo-azul-espalda.jpg" },
-        ],
-      },
-      {
-        id: "marie-cutest-girl",
-        nombre: "Marie Cutest Girl · Blanca",
-        precio: 25,
-        color: "Blanco",
-        diseno: "img/productos/marie-frente.jpg",
-        fotos: [
-          { vista: "Frente", src: "img/productos/marie-frente.jpg" },
-          { vista: "Espalda", src: "img/productos/marie-espalda.jpg" },
-        ],
-      },
-      {
-        id: "ositos-dont-bother-negra",
-        nombre: "Osito Don't Bother · Negra",
-        precio: 25,
-        color: "Negro",
-        fotos: [
-          { vista: "Frente", src: "img/productos/ositos-negra-frente.jpg" },
-          { vista: "Espalda", src: "img/productos/ositos-negra-espalda.jpg" },
-        ],
-      },
-      {
-        id: "ositos-dont-bother-blanca",
-        nombre: "Osito Don't Bother · Blanca",
-        precio: 25,
-        color: "Blanco",
-        fotos: [
-          { vista: "Frente", src: "img/productos/ositos-blanca-frente.jpg" },
-          { vista: "Espalda", src: "img/productos/ositos-blanca-espalda.jpg" },
-        ],
-      },
-      {
-        id: "snoopy-1949",
-        nombre: "Snoopy 1949 · Crema",
-        precio: 25,
-        color: "Crema",
-        fotos: [
-          { vista: "Frente", src: "img/productos/snoopy-frente.jpg" },
-          { vista: "Espalda", src: "img/productos/snoopy-espalda.jpg" },
         ],
       },
     ],
