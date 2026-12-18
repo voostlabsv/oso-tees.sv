@@ -754,13 +754,19 @@
   // pero lo puede cambiar). No puede salir sin un aviso hasta completar el pedido.
   const comboDlg = $("#combo");
   const promoPorId = Object.fromEntries((T.promos || []).filter((pr) => pr.id && pr.combos?.length).map((pr) => ["promo-" + pr.id, pr]));
-  const ordenCombo = ["tank", "oversize", "regular"];
-  const cortesCombo = ordenCombo.map((id) => cortes.find((c) => c.id === id)).filter(Boolean);
+  // Cortes que se pueden elegir en un combo: los de sus ofertas primero, luego los demás.
+  const ordenCombo = ["tank", "oversize", "regular", "crop"];
+  const cortesDeCombo = (pr) => {
+    const usados = [...new Set(pr.combos.flatMap((o) => o.prendas))];
+    const ids = pr.combos.some((o) => o.prendas.includes("crop")) ? [...usados, ...ordenCombo.filter((c) => !usados.includes(c))] : ordenCombo.filter((c) => c !== "crop");
+    return ids.map((id) => cortes.find((c) => c.id === id)).filter(Boolean);
+  };
   const numTxt = ["", "", "dos", "tres", "cuatro", "cinco", "seis"];
   const corteTxt = (id, n) => {
     if (id === "tank") return n === 1 ? "un tank top" : `${numTxt[n] || n} tank tops`;
     if (id === "oversize") return n === 1 ? "una oversized" : `${numTxt[n] || n} oversized`;
     if (id === "regular") return n === 1 ? "una regular" : `${numTxt[n] || n} regulares`;
+    if (id === "crop") return n === 1 ? "un crop top" : `${numTxt[n] || n} crop tops`;
     const c = cortes.find((x) => x.id === id);
     return `${n} ${(c?.nombre || id).toLowerCase()}`;
   };
@@ -813,7 +819,10 @@
 
   function pintarGridCombo() {
     const fuera = combo.pr.excluir || [];
-    $("#combo-grid").innerHTML = grupos.filter(({ c }) => !fuera.includes(c.id)).map(({ c, lista }) => `<div class="todos__grupo">
+    const prim = combo.pr.primero || [];
+    const lista = grupos.filter(({ c }) => !fuera.includes(c.id));
+    const ordenados = [...prim.map((id) => lista.find((g) => g.c.id === id)).filter(Boolean), ...lista.filter((g) => !prim.includes(g.c.id))];
+    $("#combo-grid").innerHTML = ordenados.map(({ c, lista }) => `<div class="todos__grupo">
         <div class="todos__titulo"><h3>${esc(c.nombre)}</h3><span>${lista.length} diseño${lista.length === 1 ? "" : "s"}</span></div>
         <div class="todos__grid">${lista.map((m) => `<button type="button" class="mini combo-mini" data-mid="${esc(m.id)}">
           <span class="mini__media"><img src="${esc(sm(disenoDe(m)))}" alt="" loading="lazy" width="640" height="640"></span>
@@ -909,7 +918,7 @@
     $("#ce-col").textContent = `Colección ${m.col.nombre}`;
     $("#ce-nombre").textContent = m.nombre;
     $("#ce-error").textContent = "";
-    opciones($("#ce-corte"), cortesCombo, sel.corte, (id) => { sel.corte = id; pintarTallasCombo(); });
+    opciones($("#ce-corte"), cortesDeCombo(combo.pr), sel.corte, (id) => { sel.corte = id; pintarTallasCombo(); });
     const colores = m.colores || [];
     $("#ce-color-f").hidden = !colores.length;
     opciones($("#ce-color"), colores.map((c) => ({ id: c, nombre: c })), null, (id) => { sel.color = id; $("#ce-error").textContent = ""; });

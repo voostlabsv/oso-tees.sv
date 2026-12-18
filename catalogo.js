@@ -364,6 +364,28 @@ window.COLECCIONES = [
           { vista: "Espalda", src: "img/productos/sport-1949-menta-espalda.jpg" },
         ],
       },
+      {
+        id: "sport-1949-roja",
+        nombre: "Clásica 1949 · Roja",
+        precio: 25,
+        color: "Roja",
+        diseno: "img/productos/sport-1949-roja-frente.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/sport-1949-roja-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/sport-1949-roja-espalda.jpg" },
+        ],
+      },
+      {
+        id: "sport-1949-blanca",
+        nombre: "Clásica 1949 · Blanca",
+        precio: 25,
+        color: "Blanca",
+        diseno: "img/productos/sport-1949-blanca-frente.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/sport-1949-blanca-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/sport-1949-blanca-espalda.jpg" },
+        ],
+      },
     ],
   },
   {
@@ -476,6 +498,18 @@ window.COLECCIONES = [
           { vista: "Frente", src: "img/productos/iconic-frente.jpg" },
           { vista: "Espalda", src: "img/productos/iconic-espalda.jpg" },
           { vista: "Diseño", src: "img/productos/iconic-diseno.jpg" },
+        ],
+      },
+      {
+        id: "freshy-grocery-negra",
+        nombre: "Freshy Grocery · Negra",
+        precio: 25,
+        color: "Negra",
+        diseno: "img/productos/freshy-negra-espalda.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/freshy-negra-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/freshy-negra-espalda.jpg" },
+          { vista: "Diseño", src: "img/productos/freshy-negra-diseno.jpg" },
         ],
       },
     ],
@@ -596,6 +630,18 @@ window.COLECCIONES = [
         fotos: [
           { vista: "Frente", src: "img/productos/tokyo-azul-frente.jpg" },
           { vista: "Espalda", src: "img/productos/tokyo-azul-espalda.jpg" },
+        ],
+      },
+      {
+        id: "jingle-chingoteo",
+        nombre: "Jingle Bells and Chingoteo · Crema",
+        precio: 25,
+        color: "Crema",
+        diseno: "img/productos/jingle-chingoteo-frente.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/jingle-chingoteo-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/jingle-chingoteo-espalda.jpg" },
+          { vista: "Diseño", src: "img/productos/jingle-chingoteo-diseno.jpg" },
         ],
       },
     ],
