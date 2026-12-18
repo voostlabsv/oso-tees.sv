@@ -45,8 +45,7 @@ window.TIENDA = {
       { desde: 4, pct: 0.10 },
     ],
     mensajes: [
-      "Promo navideña: precio especial llevando 2 o más prendas",
-      "Y aún mejor desde 4 prendas",
+      "Diseños inspirados",
       "Envíos a todo El Salvador",
       "Entrega en 24 a 48 horas",
       "Personalizá tu camiseta con tu idea",
@@ -55,11 +54,45 @@ window.TIENDA = {
   },
 
   // Cuadros de la sección Promos (antes de Colecciones). Sin "coleccion" se muestran como "Muy pronto".
+  // Con "combos", el cuadro abre un menú: el cliente elige la oferta y luego sus diseños.
+  //   id: se usa en el link directo (tusitio.vercel.app/#promo-los-boys).
+  //   excluir: colecciones que no salen para elegir diseños.
+  //   combos[].prendas: el corte que trae marcado cada prenda (regular, oversize o tank). El cliente lo puede cambiar.
+  // Sin combos (o con la lista vacía) el cuadro sale como "Muy pronto".
   promos: [
     { titulo: "3 x $24.99", texto: "Tres prendas por un solo precio." },
-    { titulo: "Promo Navidad Los Boys", texto: "Para regalar o regalarte." },
-    { titulo: "Promo Navidad Las Girls", texto: "Para regalar o regalarte." },
+    {
+      id: "los-boys",
+      titulo: "Promo Navidad Los Boys",
+      texto: "Para regalar o regalarte.",
+      excluir: ["para-las-girls"],
+      // Tallas que se pueden elegir en estos combos (fuera de los combos se venden todas).
+      tallas: ["S", "M", "L", "XL"],
+      combos: [
+        { titulo: "1 tank top + 1 oversized", precio: 28.99, prendas: ["tank", "oversize"] },
+        { titulo: "3 oversized", precio: 49.99, prendas: ["oversize", "oversize", "oversize"] },
+        { titulo: "3 regular", precio: 43.99, prendas: ["regular", "regular", "regular"] },
+      ],
+    },
+    {
+      id: "las-girls",
+      titulo: "Promo Navidad Las Girls",
+      texto: "Para regalar o regalarte.",
+      excluir: [],
+      tallas: ["S", "M", "L", "XL"],
+      // Mismo formato que Los Boys. Cuando tengas las ofertas, agregalas aquí.
+      combos: [],
+    },
   ],
+
+  // Arreglo navideño para regalo: banner bajo Mood navideño y casilla "Para regalo" al pedir.
+  // No cambia el total: solo avisa en el mensaje de WhatsApp para ofrecerlo.
+  regalo: {
+    activo: true,
+    precio: 3.99,
+    titulo: "Arreglo navideño disponible",
+    texto: "Caja kraft resistente, chonga y tarjetita.",
+  },
 
   // Texto pequeño bajo el botón de ordenar
   notaPedido: "Entrega en 24 a 48 horas. Te confirmamos disponibilidad, pago y costo de envío por WhatsApp.",

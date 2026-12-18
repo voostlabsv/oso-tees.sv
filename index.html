@@ -78,6 +78,8 @@
     <!-- MOOD NAVIDEÑO (colección con destacada: true en catalogo.js) -->
     <section class="band band--crema band--mood" id="mood">
       <div class="wrap" id="mood-wrap"></div>
+      <!-- Banner del arreglo para regalo (config.js → regalo) -->
+      <div class="wrap"><div class="regalo-banner reveal" id="regalo-banner"></div></div>
     </section>
 
     <!-- COLECCIONES (CUADROS) -->
@@ -274,6 +276,8 @@
           <div class="opts" id="o-talla"></div>
         </fieldset>
 
+        <label class="regalo-check" id="f-regalo-l" hidden><input type="checkbox" id="f-regalo" /><span></span></label>
+
         <fieldset>
           <legend>Cantidad</legend>
           <div class="qty">
@@ -303,6 +307,78 @@
         </div>
         <p class="hint" data-t="notaPedido"></p>
       </form>
+    </div>
+  </dialog>
+
+  <!-- COMBOS DE PROMO: oferta → diseños → pedido -->
+  <dialog class="combo" id="combo" aria-labelledby="combo-titulo">
+    <div class="combo__head">
+      <div>
+        <p class="coldlg__kicker">Promo navideña</p>
+        <h2 id="combo-titulo"></h2>
+        <p id="combo-sub"></p>
+      </div>
+      <button class="coldlg__close" type="button" id="combo-cerrar" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="combo__body" id="combo-body">
+      <!-- Paso 1: elegir la oferta -->
+      <div class="combo-ofertas" id="combo-ofertas"></div>
+
+      <!-- Paso 2: elegir los diseños -->
+      <div id="combo-paso2" hidden>
+        <div class="combo-estado" id="combo-estado-box">
+          <div class="combo-estado__top">
+            <p class="combo-falta" id="combo-falta"></p>
+            <button type="button" class="combo-cambiar" id="combo-cambiar">Cambiar oferta</button>
+          </div>
+          <ul class="combo-slots" id="combo-slots"></ul>
+        </div>
+
+        <div class="combo-elegir" id="combo-elegir" hidden>
+          <div class="ce-gal">
+            <div class="ce-gal__track" id="ce-track"></div>
+            <button type="button" class="ce-gal__btn ce-gal__btn--prev" id="ce-prev" aria-label="Foto anterior">‹</button>
+            <button type="button" class="ce-gal__btn ce-gal__btn--next" id="ce-next" aria-label="Foto siguiente">›</button>
+            <div class="gallery__tabs ce-gal__tabs" id="ce-tabs" role="tablist" aria-label="Vista"></div>
+          </div>
+          <div class="combo-elegir__form">
+            <p class="order__col" id="ce-col"></p>
+            <h3 id="ce-nombre"></h3>
+            <fieldset><legend>Corte</legend><div class="opts" id="ce-corte"></div></fieldset>
+            <fieldset id="ce-color-f" hidden><legend>Color</legend><div class="opts" id="ce-color"></div></fieldset>
+            <fieldset id="ce-estampa-f" hidden>
+              <legend>Nombre a estampar</legend>
+              <label class="estampa"><span id="ce-estampa-txt"></span><input id="ce-estampa" maxlength="40" placeholder="Ej: Familia Rivas" /></label>
+            </fieldset>
+            <fieldset><legend>Talla</legend><div class="opts" id="ce-talla"></div></fieldset>
+            <label class="regalo-check" id="ce-regalo-l" hidden><input type="checkbox" id="ce-regalo" /><span></span></label>
+            <p class="error" id="ce-error" role="alert"></p>
+            <button class="btn" type="button" id="ce-agregar">Agregar al combo</button>
+          </div>
+        </div>
+
+        <div id="combo-grid"></div>
+
+        <form class="combo-form datos" id="combo-form" novalidate hidden>
+          <div class="summary" id="combo-resumen"></div>
+          <label>Nombre<input name="nombre" autocomplete="name" required /></label>
+          <label>Teléfono / WhatsApp<input name="telefono" type="tel" inputmode="tel" autocomplete="tel" required /></label>
+          <label>Dirección de entrega<textarea name="direccion" rows="2" autocomplete="street-address" required></textarea></label>
+          <label>Notas (opcional)<input name="notas" /></label>
+          <p class="error" id="combo-error" role="alert"></p>
+          <button class="btn btn--wa" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa" /></svg>Pedir combo por WhatsApp</button>
+          <p class="hint" data-t="notaPedido"></p>
+        </form>
+      </div>
+    </div>
+
+    <!-- Aviso al querer salir sin completar -->
+    <div class="combo-aviso" id="combo-aviso" hidden>
+      <div class="combo-aviso__box" role="alertdialog" aria-labelledby="combo-aviso-txt">
+        <p id="combo-aviso-txt"></p>
+        <button class="btn" type="button" id="combo-seguir">Seguir eligiendo</button>
+        <button class="btn btn--line" type="button" id="combo-salir">Salir sin pedir</button>
+      </div>
     </div>
   </dialog>
 
