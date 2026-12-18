@@ -500,6 +500,18 @@ window.COLECCIONES = [
           { vista: "Diseño", src: "img/productos/iconic-diseno.jpg" },
         ],
       },
+      {
+        id: "freshy-grocery-negra",
+        nombre: "Freshy Grocery · Negra",
+        precio: 25,
+        color: "Negra",
+        diseno: "img/productos/freshy-negra-espalda.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/freshy-negra-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/freshy-negra-espalda.jpg" },
+          { vista: "Diseño", src: "img/productos/freshy-negra-diseno.jpg" },
+        ],
+      },
     ],
   },
   {
