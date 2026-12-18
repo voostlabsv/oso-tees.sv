@@ -15,6 +15,7 @@
    - proximamente: true muestra el cuadro como "Próximo drop" (sin modelos).
    - personalizar: true muestra el cuadro que despliega el formulario de pedido personalizado.
    - precio: ya no se usa; los precios van por corte y talla en config.js → cortes.
+   - fotos[].color (opcional): al elegir ese color en la ficha, la galería salta a su primera foto.
    - destacada: true no sale entre los cuadros de Colecciones: tiene su propia sección (Mood navideño).
    - personaliza (opcional, en un modelo): pide un texto para estampar (ej. el nombre de la familia).
    - diseno (opcional, en un modelo): foto que se usa en la sección Diseños.
@@ -402,26 +403,18 @@ window.COLECCIONES = [
         ],
       },
       {
-        id: "midtown-celeste",
-        nombre: "Midtown Padel Club · Celeste",
+        id: "midtown-padel-club",
+        nombre: "Midtown Padel Club",
         precio: 25,
-        color: "Celeste",
+        color: "Celeste o verde oscuro",
+        colores: ["Celeste", "Verde oscuro"],
         diseno: "img/productos/midtown-celeste-frente.jpg",
         fotos: [
-          { vista: "Frente", src: "img/productos/midtown-celeste-frente.jpg" },
-          { vista: "Espalda", src: "img/productos/midtown-celeste-espalda.jpg" },
+          { vista: "Celeste", color: "Celeste", src: "img/productos/midtown-celeste-frente.jpg" },
+          { vista: "Celeste", color: "Celeste", src: "img/productos/midtown-celeste-espalda.jpg" },
+          { vista: "Verde oscuro", color: "Verde oscuro", src: "img/productos/midtown-verde-frente.jpg" },
+          { vista: "Verde oscuro", color: "Verde oscuro", src: "img/productos/midtown-verde-espalda.jpg" },
           { vista: "Diseño", src: "img/productos/midtown-celeste-diseno.jpg" },
-        ],
-      },
-      {
-        id: "midtown-verde",
-        nombre: "Midtown Padel Club · Verde",
-        precio: 25,
-        color: "Verde",
-        diseno: "img/productos/midtown-verde-frente.jpg",
-        fotos: [
-          { vista: "Frente", src: "img/productos/midtown-verde-frente.jpg" },
-          { vista: "Espalda", src: "img/productos/midtown-verde-espalda.jpg" },
           { vista: "Diseño", src: "img/productos/midtown-verde-diseno.jpg" },
         ],
       },

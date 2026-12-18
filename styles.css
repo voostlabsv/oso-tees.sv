@@ -570,3 +570,8 @@ a.mood:hover .mood__fotos img { transform: none; }
 .todos__titulo h3 { font-size: clamp(24px, 3vw, 32px); }
 .todos__titulo span { font-size: 14px; opacity: .7; }
 a.chip { text-decoration: none; display: inline-flex; align-items: center; }
+
+/* Pestañas y contador de la galería: texto oscuro sobre crema en día y noche */
+.gallery__tabs, .gallery__count { color: #112C00; }
+.gallery__tabs button { white-space: nowrap; color: inherit; }
+.gallery__tabs button[aria-selected="true"] { color: var(--crema); }

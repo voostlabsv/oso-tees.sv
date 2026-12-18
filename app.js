@@ -556,7 +556,13 @@
     opciones($("#o-corte"), cortes, estado.corte, (id) => { estado.corte = id; pintarTallas(); resumen(); });
     const colores = m.colores || [];
     $("#f-color").hidden = !colores.length;
-    opciones($("#o-color"), colores.map((c) => ({ id: c, nombre: c })), null, (id) => { estado.color = id; $("#error").textContent = ""; });
+    opciones($("#o-color"), colores.map((c) => ({ id: c, nombre: c })), null, (id) => {
+      estado.color = id;
+      $("#error").textContent = "";
+      // Si hay fotos de ese color, la galería salta a la primera.
+      const i = fotos.findIndex((f) => f.color === id);
+      if (i >= 0) track.scrollTo({ left: track.clientWidth * i, behavior: reduce ? "auto" : "smooth" });
+    });
     $("#f-estampa").hidden = !m.personaliza;
     $("#estampa-txt").textContent = m.personaliza ? `${m.personaliza} (opcional, lo confirmamos por WhatsApp)` : "";
     $("#f-estampa-in").value = "";
