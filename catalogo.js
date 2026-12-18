@@ -637,7 +637,7 @@ window.COLECCIONES = [
         nombre: "Jingle Bells and Chingoteo · Crema",
         precio: 25,
         color: "Crema",
-        diseno: "img/productos/jingle-chingoteo-diseno.jpg",
+        diseno: "img/productos/jingle-chingoteo-frente.jpg",
         fotos: [
           { vista: "Frente", src: "img/productos/jingle-chingoteo-frente.jpg" },
           { vista: "Espalda", src: "img/productos/jingle-chingoteo-espalda.jpg" },

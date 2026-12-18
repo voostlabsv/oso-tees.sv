@@ -80,7 +80,7 @@ window.TIENDA = {
       texto: "Para regalar o regalarte.",
       excluir: ["maradona", "fuchibol"],
       // Colecciones que salen primero al elegir diseños.
-      primero: ["para-las-girls"],
+      primero: ["para-las-girls", "mood-navideno", "freshh", "sport", "gta-vi", "barca"],
       tallas: ["S", "M", "L", "XL"],
       combos: [
         { titulo: "2 regular", precio: 27.99, prendas: ["regular", "regular"] },
