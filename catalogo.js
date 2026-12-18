@@ -269,7 +269,7 @@ window.COLECCIONES = [
     id: "barca",
     nombre: "Barça",
     descripcion: "Para los culés: estampillas blaugranas, \"Thank God I'm not Madridista\" y el Barça en letras góticas.",
-    portada: "img/productos/barca-azul-espalda.jpg",
+    portada: "img/productos/barca-crema-frente.jpg",
     modelos: [
       {
         id: "barca-negra",
