@@ -897,7 +897,6 @@
     const y = el.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - $("#combo-estado-box").offsetHeight - 4;
     body.scrollTo({ top: Math.max(0, y), behavior: reduce ? "auto" : "smooth" });
   };
-  $("#ce-cancelar").onclick = cerrarElegir;
   $("#ce-agregar").onclick = () => {
     const sel = combo.sel, m = modelos[sel.mid];
     const faltan = [];
