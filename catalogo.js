@@ -523,8 +523,8 @@ window.COLECCIONES = [
         precio: 25,
         color: "Crema",
         fotos: [
-          { vista: "Frente", src: "img/productos/snoopy-frente.jpg" },
-          { vista: "Espalda", src: "img/productos/snoopy-espalda.jpg" },
+          { vista: "Frente", src: "img/productos/snoopy-1949-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/snoopy-1949-espalda.jpg" },
         ],
       },
       {
@@ -568,11 +568,11 @@ window.COLECCIONES = [
         nombre: "Snoopy · Blanca",
         precio: 25,
         color: "Blanco",
-        diseno: "img/productos/snoopy-espalda.jpg",
+        diseno: "img/productos/snoopy-cool-espalda.jpg",
         fotos: [
-          { vista: "Frente", src: "img/productos/snoopy-frente.jpg" },
-          { vista: "Espalda", src: "img/productos/snoopy-espalda.jpg" },
-          { vista: "Diseño", src: "img/productos/snoopy-diseno.jpg" },
+          { vista: "Frente", src: "img/productos/snoopy-cool-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/snoopy-cool-espalda.jpg" },
+          { vista: "Diseño", src: "img/productos/snoopy-cool-diseno.jpg" },
         ],
       },
       {
