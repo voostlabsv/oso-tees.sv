@@ -350,6 +350,66 @@ window.COLECCIONES = [
     portada: "img/productos/nb-sportsclub-espalda.jpg",
     modelos: [
       {
+        id: "midtown-celeste",
+        nombre: "Midtown Padel Club · Celeste",
+        precio: 25,
+        color: "Celeste",
+        diseno: "img/productos/midtown-celeste-frente.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/midtown-celeste-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/midtown-celeste-espalda.jpg" },
+          { vista: "Diseño", src: "img/productos/midtown-celeste-diseno.jpg" },
+        ],
+      },
+      {
+        id: "midtown-verde",
+        nombre: "Midtown Padel Club · Verde",
+        precio: 25,
+        color: "Verde",
+        diseno: "img/productos/midtown-verde-frente.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/midtown-verde-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/midtown-verde-espalda.jpg" },
+          { vista: "Diseño", src: "img/productos/midtown-verde-diseno.jpg" },
+        ],
+      },
+      {
+        id: "match-point",
+        nombre: "Match Point · Crema",
+        precio: 25,
+        color: "Crema",
+        diseno: "img/productos/matchpoint-espalda.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/matchpoint-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/matchpoint-espalda.jpg" },
+          { vista: "Diseño", src: "img/productos/matchpoint-diseno.jpg" },
+        ],
+      },
+      {
+        id: "freshy-grocery",
+        nombre: "Freshy Grocery · Azul",
+        precio: 25,
+        color: "Azul",
+        diseno: "img/productos/freshy-espalda.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/freshy-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/freshy-espalda.jpg" },
+          { vista: "Diseño", src: "img/productos/freshy-diseno.jpg" },
+        ],
+      },
+      {
+        id: "berlin-1994",
+        nombre: "Berlin 1994 · Negra",
+        precio: 25,
+        color: "Negro",
+        diseno: "img/productos/berlin-frente.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/berlin-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/berlin-espalda.jpg" },
+          { vista: "Diseño", src: "img/productos/berlin-diseno.jpg" },
+        ],
+      },
+      {
         id: "nb-runners",
         nombre: "Runners · Blanca",
         precio: 25,
