@@ -79,6 +79,8 @@ window.TIENDA = {
       titulo: "Promo Navidad Las Girls",
       texto: "Para regalar o regalarte.",
       excluir: ["maradona", "fuchibol"],
+      // Colecciones que salen primero al elegir diseños.
+      primero: ["para-las-girls"],
       tallas: ["S", "M", "L", "XL"],
       combos: [
         { titulo: "2 regular", precio: 27.99, prendas: ["regular", "regular"] },

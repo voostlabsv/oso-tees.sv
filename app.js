@@ -819,7 +819,10 @@
 
   function pintarGridCombo() {
     const fuera = combo.pr.excluir || [];
-    $("#combo-grid").innerHTML = grupos.filter(({ c }) => !fuera.includes(c.id)).map(({ c, lista }) => `<div class="todos__grupo">
+    const prim = combo.pr.primero || [];
+    const lista = grupos.filter(({ c }) => !fuera.includes(c.id));
+    const ordenados = [...prim.map((id) => lista.find((g) => g.c.id === id)).filter(Boolean), ...lista.filter((g) => !prim.includes(g.c.id))];
+    $("#combo-grid").innerHTML = ordenados.map(({ c, lista }) => `<div class="todos__grupo">
         <div class="todos__titulo"><h3>${esc(c.nombre)}</h3><span>${lista.length} diseño${lista.length === 1 ? "" : "s"}</span></div>
         <div class="todos__grid">${lista.map((m) => `<button type="button" class="mini combo-mini" data-mid="${esc(m.id)}">
           <span class="mini__media"><img src="${esc(sm(disenoDe(m)))}" alt="" loading="lazy" width="640" height="640"></span>
