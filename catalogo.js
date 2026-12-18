@@ -15,10 +15,100 @@
    - proximamente: true muestra el cuadro como "Próximo drop" (sin modelos).
    - personalizar: true muestra el cuadro que despliega el formulario de pedido personalizado.
    - precio: ya no se usa; los precios van por corte y talla en config.js → cortes.
+   - destacada: true no sale entre los cuadros de Colecciones: tiene su propia sección (Mood navideño).
+   - personaliza (opcional, en un modelo): pide un texto para estampar (ej. el nombre de la familia).
    - diseno (opcional, en un modelo): foto que se usa en la sección Diseños.
            Si no está, se usa la foto de Espalda (o la primera).
    ========================================================= */
 window.COLECCIONES = [
+  {
+    id: "mood-navideno",
+    nombre: "Mood navideño",
+    descripcion: "Suéter navideño en camiseta: renos, campanas y el nombre de tu familia. Para la foto de la cena y el intercambio.",
+    destacada: true,
+    // Paquetes que salen arriba de los modelos. Sin precio = se cotiza (formulario).
+    paquetes: [
+      { cantidad: 4, precio: 50, titulo: "4 camisas por $50", texto: "Para la familia: elegí 4 diseños del Mood navideño." },
+      { cantidad: 6, precio: 70, titulo: "6 camisas por $70", texto: "Para la cena, el intercambio o el equipo." },
+      { cantidad: 7, titulo: "+6 camisas", texto: "¿Más de 6 para tu familia o negocio? Te damos precio especial." },
+    ],
+    portada: "img/productos/navidad-familia-roja-frente.jpg",
+    modelos: [
+      {
+        id: "navidad-familia-verde",
+        nombre: "Merry Christmas Familia · Verde",
+        precio: 25,
+        color: "Verde",
+        personaliza: "Nombre de tu familia o negocio",
+        diseno: "img/productos/navidad-familia-verde-frente.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/navidad-familia-verde-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/navidad-familia-verde-espalda.jpg" },
+        ],
+      },
+      {
+        id: "navidad-familia-azul",
+        nombre: "Merry Christmas Familia · Azul",
+        precio: 25,
+        color: "Azul marino",
+        personaliza: "Nombre de tu familia o negocio",
+        diseno: "img/productos/navidad-familia-azul-frente.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/navidad-familia-azul-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/navidad-familia-azul-espalda.jpg" },
+        ],
+      },
+      {
+        id: "navidad-familia-roja",
+        nombre: "Merry Christmas Familia · Roja",
+        precio: 25,
+        color: "Rojo",
+        personaliza: "Nombre de tu familia o negocio",
+        diseno: "img/productos/navidad-familia-roja-frente.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/navidad-familia-roja-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/navidad-familia-roja-espalda.jpg" },
+        ],
+      },
+      {
+        id: "navidad-love-blanca",
+        nombre: "Christmas Love Abound · Blanca",
+        precio: 25,
+        color: "Blanco",
+        personaliza: "Nombre de tu familia o negocio",
+        diseno: "img/productos/navidad-love-blanca-frente.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/navidad-love-blanca-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/navidad-love-blanca-espalda.jpg" },
+          { vista: "Diseño", src: "img/productos/navidad-love-blanca-diseno.jpg" },
+        ],
+      },
+      {
+        id: "navidad-love-verde",
+        nombre: "Christmas Love Abound · Verde",
+        precio: 25,
+        color: "Verde",
+        personaliza: "Nombre de tu familia o negocio",
+        diseno: "img/productos/navidad-love-verde-frente.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/navidad-love-verde-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/navidad-love-verde-espalda.jpg" },
+          { vista: "Diseño", src: "img/productos/navidad-love-verde-diseno.jpg" },
+        ],
+      },
+      {
+        id: "navidad-holiday",
+        nombre: "Ho-Ho-Holiday · Verde",
+        precio: 25,
+        color: "Verde botella",
+        diseno: "img/productos/navidad-holiday-frente.jpg",
+        fotos: [
+          { vista: "Frente", src: "img/productos/navidad-holiday-frente.jpg" },
+          { vista: "Espalda", src: "img/productos/navidad-holiday-espalda.jpg" },
+        ],
+      },
+    ],
+  },
   {
     id: "gta-vi",
     nombre: "GTA VI",

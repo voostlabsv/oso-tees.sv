@@ -3,6 +3,8 @@
    Cambia aquí tu WhatsApp, textos y opciones de compra.
    ========================================================= */
 window.TIENDA = {
+  // Colecciones que salen primero (en este orden). Las demás salen al azar.
+  coleccionesPrimero: ["freshh", "para-las-girls", "gta-vi"],
   marca: "Oso Tees",
   lema: "Fresh & Chill",
 
