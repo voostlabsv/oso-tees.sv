@@ -128,7 +128,7 @@
       </div>
     </section>
 
-    <!-- DISEÑOS: vitrina animada + cinta de todas las colecciones -->
+    <!-- DISEÑOS: cinta de todas las colecciones + ver todos (aquí irá el video) -->
     <section class="band band--crema disenos" id="disenos">
       <div class="wrap">
         <div class="head head--row">
@@ -137,25 +137,15 @@
             <p>Todos nuestros estampados, de todas las colecciones.</p>
           </div>
         </div>
-        <div class="stage">
-          <a class="stage__media" id="stage-media" href="#" aria-label="Ver diseño"></a>
-          <div class="stage__txt">
-            <p class="stage__kicker">Diseño en vitrina</p>
-            <h3 id="stage-nombre"></h3>
-            <p class="stage__col" id="stage-col"></p>
-            <div class="stage__dots" id="stage-dots" aria-hidden="true"></div>
-            <div class="stage__btns">
-              <a class="btn" id="stage-ver" href="#">Ver este diseño</a>
-              <button class="btn btn--line" type="button" id="ver-todos" aria-expanded="false" aria-controls="todos">Ver todos los diseños</button>
-            </div>
-          </div>
-        </div>
       </div>
       <div class="reel" id="reel" aria-label="Diseños de todas las colecciones"></div>
       <div class="wrap">
+        <div class="disenos__btns">
+          <button class="btn btn--line" type="button" id="ver-todos" aria-expanded="false" aria-controls="todos">Ver todos los diseños</button>
+        </div>
         <div class="todos" id="todos" hidden>
-          <div class="chips" id="chips" role="tablist" aria-label="Filtrar por colección"></div>
-          <div class="todos__grid" id="todos-grid"></div>
+          <nav class="chips" id="chips" aria-label="Ir a una colección"></nav>
+          <div class="todos__grupos" id="todos-grid"></div>
         </div>
       </div>
     </section>
@@ -192,6 +182,26 @@
         <button class="coldlg__close" type="button" id="coldlg-cerrar" aria-label="Cerrar colección">✕</button>
       </div>
       <div class="coldlg__body" id="coldlg-body">
+        <div class="packs" id="packs" hidden></div>
+        <form class="pack-form" id="pack-form" novalidate hidden>
+          <div class="pack-form__head">
+            <h3 id="pack-titulo"></h3>
+            <p id="pack-sub"></p>
+          </div>
+          <label>Nombre<input name="nombre" autocomplete="name" required /></label>
+          <label>Teléfono / WhatsApp<input name="telefono" type="tel" inputmode="tel" autocomplete="tel" required /></label>
+          <fieldset class="pack-form__para" id="pack-para">
+            <legend>Es para</legend>
+            <div class="opts"><button type="button" class="opt" data-para="Mi familia" aria-pressed="true">Mi familia</button><button type="button" class="opt" data-para="Mi negocio" aria-pressed="false">Mi negocio</button></div>
+          </fieldset>
+          <label id="pack-cant-l">¿Cuántas camisas más o menos?<input name="cantidad" type="number" inputmode="numeric" min="7" placeholder="Ej: 10" /></label>
+          <label><span id="pack-detalle-l">Diseños, tallas y nombres</span><textarea name="detalle" rows="3" id="pack-detalle"></textarea></label>
+          <p class="error" id="pack-error" role="alert"></p>
+          <div class="pack-form__btns">
+            <button class="btn btn--wa" type="submit"><svg aria-hidden="true"><use href="#i-wa"/></svg><span id="pack-btn">Enviar por WhatsApp</span></button>
+            <button class="btn btn--line" type="button" id="pack-cancelar">Cancelar</button>
+          </div>
+        </form>
         <div class="products" id="products"></div>
         <p class="reel__title">Más diseños de todas las colecciones</p>
         <div class="reel reel--col" id="reel-col"></div>

@@ -26,6 +26,12 @@ window.COLECCIONES = [
     nombre: "Mood navideño",
     descripcion: "Suéter navideño en camiseta: renos, campanas y el nombre de tu familia. Para la foto de la cena y el intercambio.",
     destacada: true,
+    // Paquetes que salen arriba de los modelos. Sin precio = se cotiza (formulario).
+    paquetes: [
+      { cantidad: 4, precio: 50, titulo: "4 camisas por $50", texto: "Para la familia: elegí 4 diseños del Mood navideño." },
+      { cantidad: 6, precio: 70, titulo: "6 camisas por $70", texto: "Para la cena, el intercambio o el equipo." },
+      { cantidad: 7, titulo: "+6 camisas", texto: "¿Más de 6 para tu familia o negocio? Te damos precio especial." },
+    ],
     portada: "img/productos/navidad-familia-roja-frente.jpg",
     modelos: [
       {

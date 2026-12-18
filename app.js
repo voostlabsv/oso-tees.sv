@@ -109,7 +109,16 @@
   const observar = (root) => root.querySelectorAll(".reveal").forEach((el, i) => { el.style.transitionDelay = `${(i % 3) * 90}ms`; revealer.observe(el); });
 
   // ---------- Cuadros de colección ----------
-  $("#tiles").innerHTML = C.filter((c) => !c.destacada).map((c) => {
+  // Orden: primero las de T.coleccionesPrimero (en ese orden), luego las demás al azar,
+  // y al final Personalizar / Próximamente.
+  const primero = T.coleccionesPrimero || [];
+  const azar = (l) => { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const normales = C.filter((c) => !c.destacada && !c.personalizar && !c.proximamente);
+  const colsOrden = [
+    ...primero.map((id) => normales.find((c) => c.id === id)).filter(Boolean),
+    ...azar(normales.filter((c) => !primero.includes(c.id))),
+  ];
+  $("#tiles").innerHTML = [...colsOrden, ...C.filter((c) => !c.destacada && (c.personalizar || c.proximamente))].map((c) => {
     if (c.personalizar) {
       return `<a class="tile tile--soon tile--custom reveal" href="#personalizar" id="tile-custom" aria-controls="personalizar" aria-expanded="false">
         <img class="sello" src="img/marca/sello-mono-crema.png" alt="" width="648" height="657">
@@ -185,6 +194,7 @@
         </a>`;
       }).join("");
     }
+    pintarPaquetes(c);
     $("#coldlg-body").scrollTop = 0;
     if (coldlg.hidden) {
       coldlg.hidden = false;
@@ -257,6 +267,88 @@
     location.href = `https://wa.me/${numWa}?text=${encodeURIComponent(lineas.join("\n"))}`;
   });
 
+  // ---------- Paquetes (Mood navideño) ----------
+  const packForm = $("#pack-form");
+  let packSel = null;
+  function pintarPaquetes(c) {
+    const ps = c.paquetes || [];
+    $("#packs").hidden = !ps.length;
+    packForm.hidden = true;
+    packSel = null;
+    $("#packs").innerHTML = ps.map((p, i) => `<button type="button" class="pack" data-i="${i}">
+      <span class="pack__num">${p.precio ? p.cantidad : "+6"}</span>
+      <span class="pack__txt"><b>${esc(p.titulo)}</b><small>${esc(p.texto || "")}</small></span>
+      <span class="pack__cta">${p.precio ? "Pedir paquete →" : "Cotizar →"}</span>
+    </button>`).join("");
+    $("#packs").onclick = (e) => {
+      const b = e.target.closest(".pack");
+      if (!b) return;
+      packSel = { ...ps[+b.dataset.i], col: c };
+      $("#packs").querySelectorAll(".pack").forEach((x) => x.classList.toggle("is-on", x === b));
+      abrirPackForm();
+    };
+  }
+  function abrirPackForm() {
+    const p = packSel, especial = !p.precio, f = packForm.elements;
+    $("#pack-titulo").textContent = especial ? "Estoy interesado en +6 camisas" : p.titulo;
+    $("#pack-sub").textContent = especial
+      ? "Para tu familia o negocio. Dejanos tus datos y te mandamos un precio especial por WhatsApp."
+      : `Elegí ${p.cantidad} camisas de esta colección. Contanos diseños, tallas y nombres a estampar; lo confirmamos por WhatsApp.`;
+    $("#pack-para").hidden = !especial;
+    $("#pack-cant-l").hidden = !especial;
+    $("#pack-detalle-l").textContent = especial ? "Contanos tu idea (opcional)" : "Diseños, tallas y nombres";
+    $("#pack-detalle").placeholder = especial ? "Ej: camisas rojas con el nombre del negocio" : "Ej: 2 Familia verde M y L, 2 Love blanca S, Familia Rivas";
+    $("#pack-btn").textContent = especial ? "Pedir precio especial" : "Pedir por WhatsApp";
+    $("#pack-error").textContent = "";
+    const g = store.get("osoDatos") || {};
+    if (!f.nombre.value && g.nombre) f.nombre.value = g.nombre;
+    if (!f.telefono.value && g.telefono) f.telefono.value = g.telefono;
+    packForm.hidden = false;
+    packForm.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+  }
+  $("#pack-para").onclick = (e) => {
+    const b = e.target.closest("[data-para]");
+    if (b) $("#pack-para").querySelectorAll("[data-para]").forEach((x) => x.setAttribute("aria-pressed", x === b));
+  };
+  $("#pack-cancelar").onclick = () => { packForm.hidden = true; $("#packs").querySelectorAll(".pack").forEach((x) => x.classList.remove("is-on")); };
+  packForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const p = packSel, especial = !p.precio, f = packForm.elements;
+    const d = { nombre: f.nombre.value.trim(), telefono: f.telefono.value.trim(), cantidad: f.cantidad.value.trim(), detalle: f.detalle.value.trim() };
+    const req = [f.nombre, f.telefono, ...(especial ? [] : [f.detalle])];
+    req.forEach((i) => i.classList.toggle("is-bad", !i.value.trim()));
+    const faltan = [];
+    if (!d.nombre) faltan.push("tu nombre");
+    if (!d.telefono) faltan.push("tu teléfono");
+    if (!especial && !d.detalle) faltan.push("los diseños y tallas");
+    $("#pack-error").textContent = faltan.length ? "Falta " + faltan.join(", ").replace(/, ([^,]*)$/, " y $1") + "." : "";
+    if (faltan.length) return;
+    const prev = store.get("osoDatos") || {};
+    store.set("osoDatos", { ...prev, nombre: d.nombre, telefono: d.telefono });
+    const para = $("#pack-para [aria-pressed='true']")?.dataset.para || "";
+    const lineas = especial ? [
+      `¡Hola ${T.marca || "Oso Tees"}! Estoy interesado en más de 6 camisas de ${p.col.nombre}.`,
+      ``,
+      `*Es para:* ${para}`,
+      d.cantidad ? `*Cantidad aproximada:* ${d.cantidad}` : null,
+      d.detalle ? `*Idea:* ${d.detalle}` : null,
+      ``,
+      `*Nombre:* ${d.nombre}`,
+      `*Teléfono:* ${d.telefono}`,
+      ``,
+      `¿Me pasan el precio especial?`,
+    ] : [
+      `¡Hola ${T.marca || "Oso Tees"}! Quiero el paquete *${p.titulo}* de ${p.col.nombre}.`,
+      ``,
+      `*Diseños, tallas y nombres:* ${d.detalle}`,
+      `*Total:* ${fmt(p.precio)} (sin envío)`,
+      ``,
+      `*Nombre:* ${d.nombre}`,
+      `*Teléfono:* ${d.telefono}`,
+    ];
+    location.href = `https://wa.me/${numWa}?text=${encodeURIComponent(lineas.filter((l) => l !== null).join("\n"))}`;
+  });
+
   // ---------- Diseños (vitrina, cinta y todos) ----------
   const disenoDe = (m) => m.diseno || (m.fotos || []).find((f) => /espalda/i.test(f.vista))?.src || m.fotos?.[0]?.src || "";
   const todosDisenos = Object.values(modelos).filter((m) => disenoDe(m));
@@ -277,53 +369,28 @@
   llenarReel($("#reel"), mezcla);
   llenarReel($("#reel-col"), [...mezcla].reverse());
 
-  // Vitrina tipo GIF: cambia de diseño solo, con zoom lento.
-  const stage = $("#stage-media");
-  stage.innerHTML = mezcla.map((m, i) => `<img src="${esc(disenoDe(m))}" alt="" ${i > 1 ? 'loading="lazy"' : ""} class="${i === 0 ? "is-on" : ""}">`).join("") + `<span class="stage__bar"><i></i></span>`;
-  $("#stage-dots").innerHTML = mezcla.map(() => "<i></i>").join("");
-  let si = 0, stageTimer = null, stageVisible = false;
-  function pintarStage() {
-    const m = mezcla[si];
-    stage.querySelectorAll("img").forEach((img, i) => img.classList.toggle("is-on", i === si));
-    $("#stage-dots").querySelectorAll("i").forEach((d, i) => d.classList.toggle("is-on", i === si));
-    $("#stage-nombre").textContent = m.nombre;
-    $("#stage-col").textContent = `Colección ${m.col.nombre}`;
-    stage.href = $("#stage-ver").href = "#" + m.id;
-    stage.setAttribute("aria-label", `Ver diseño ${m.nombre}`);
-    const bar = stage.querySelector(".stage__bar i");
-    bar.style.animation = "none"; void bar.offsetWidth; bar.style.animation = "";
-  }
-  const STAGE_MS = 2800;
-  const tickStage = () => { si = (si + 1) % mezcla.length; pintarStage(); };
-  const playStage = () => { if (!stageTimer && !reduce && stageVisible) stageTimer = setInterval(tickStage, STAGE_MS); };
-  const stopStage = () => { clearInterval(stageTimer); stageTimer = null; };
-  if (mezcla.length) {
-    pintarStage();
-    stage.style.setProperty("--stage-ms", STAGE_MS + "ms");
-    new IntersectionObserver(([e]) => { stageVisible = e.isIntersecting; stageVisible ? playStage() : stopStage(); }).observe(stage);
-    stage.addEventListener("mouseenter", stopStage);
-    stage.addEventListener("mouseleave", playStage);
-  }
-
-  // Todos los diseños, con filtro por colección
-  const colsConDiseno = C.filter((c) => todosDisenos.some((m) => m.col === c));
-  let filtro = "todas";
+  // Todos los diseños, agrupados por colección (mismo orden que los cuadros)
+  const grupos = [...C.filter((c) => c.destacada), ...colsOrden]
+    .map((c) => ({ c, lista: todosDisenos.filter((m) => m.col === c) }))
+    .filter((g) => g.lista.length);
   function pintarTodos() {
-    const lista = filtro === "todas" ? todosDisenos : todosDisenos.filter((m) => m.col.id === filtro);
-    $("#chips").innerHTML = [{ id: "todas", nombre: "Todas" }, ...colsConDiseno].map((c) =>
-      `<button type="button" role="tab" class="chip" aria-selected="${c.id === filtro}" data-id="${esc(c.id)}">${esc(c.nombre)}</button>`).join("");
-    $("#todos-grid").innerHTML = lista.map((m) => `<a class="mini reveal" href="#${esc(m.id)}">
-        <span class="mini__media"><img src="${esc(sm(disenoDe(m)))}" alt="" loading="lazy" width="640" height="640"></span>
-        <span class="mini__name">${esc(m.nombre)}</span>
-        <span class="mini__col">${esc(m.col.nombre)} · ${fmt(precioDesde(m))}</span>
-      </a>`).join("");
+    $("#chips").innerHTML = grupos.map(({ c }) =>
+      `<a class="chip" href="#g-${esc(c.id)}" data-g="${esc(c.id)}">${esc(c.nombre)}</a>`).join("");
+    $("#todos-grid").innerHTML = grupos.map(({ c, lista }) => `<div class="todos__grupo" id="g-${esc(c.id)}">
+        <div class="todos__titulo"><h3>${esc(c.nombre)}</h3><span>${lista.length} diseño${lista.length === 1 ? "" : "s"}</span></div>
+        <div class="todos__grid">${lista.map((m) => `<a class="mini reveal" href="#${esc(m.id)}">
+          <span class="mini__media"><img src="${esc(sm(disenoDe(m)))}" alt="" loading="lazy" width="640" height="640"></span>
+          <span class="mini__name">${esc(m.nombre)}</span>
+          <span class="mini__col">${fmt(precioDesde(m))}</span>
+        </a>`).join("")}</div>
+      </div>`).join("");
     observar($("#todos-grid"));
   }
   $("#chips").onclick = (e) => {
     const b = e.target.closest(".chip");
     if (!b) return;
-    filtro = b.dataset.id;
-    pintarTodos();
+    e.preventDefault();
+    $("#g-" + b.dataset.g)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   };
   $("#ver-todos").onclick = () => {
     const box = $("#todos");
