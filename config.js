@@ -36,10 +36,14 @@ window.TIENDA = {
     activa: true,
     nombre: "Promo navideña",
     minimo: 2,
-    // Descuento desde "minimo" prendas en todo el pedido (0.08 = 8%). No se suma al 2 por $25 del crop top.
-    descuento: 0.08,
+    // Descuentos por cantidad de prendas en todo el pedido (0.10 = 10%). No se suman al 2 por $25 del crop top.
+    descuentos: [
+      { desde: 2, pct: 0.10 },
+      { desde: 4, pct: 0.15 },
+    ],
     mensajes: [
-      "Promo navideña: llevá 2 o más prendas y obtené precio especial",
+      "Promo navideña: 10% menos llevando 2 o más prendas",
+      "15% sobre el total desde 4 prendas",
       "Envíos a todo El Salvador",
       "Entrega en 24 a 48 horas",
       "Personalizá tu camiseta con tu idea",

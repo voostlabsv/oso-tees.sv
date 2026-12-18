@@ -324,7 +324,11 @@
   const cortes = listaCortes;
   const tallas = T.tallas?.length ? T.tallas : ["S", "M", "L", "XL"];
   const maxCant = T.cantidadMaxima || 20;
-  const descuento = promoOn ? (P.descuento || 0) : 0;
+  // Escalones de descuento por prendas en todo el pedido, de menor a mayor.
+  const escalones = promoOn ? (P.descuentos || (P.descuento ? [{ desde: minPromo, pct: P.descuento }] : [])).slice().sort((a, b) => a.desde - b.desde) : [];
+  const escalonDe = (prendas) => escalones.filter((e) => prendas >= e.desde).pop() || null;
+  const siguienteDe = (prendas) => escalones.find((e) => prendas < e.desde) || null;
+  const pctTxt = (e) => Math.round(e.pct * 100) + "%";
   const r2 = (n) => Math.round(n * 100) / 100;
 
   // Carrito: [{ mid, corte, color, talla, cant }]
@@ -348,12 +352,24 @@
     const prendas = items.reduce((n, it) => n + it.cant, 0);
     let antes = 0, conPack = 0, sueltas = 0;
     items.forEach((it) => { const l = linea(it); antes += l.unit * it.cant; conPack += l.conPack; sueltas += l.sueltas; });
-    const aplica = descuento > 0 && prendas >= minPromo;
-    const ahorro = aplica ? r2(sueltas * descuento) : 0;
+    const nivel = escalonDe(prendas);
+    const aplica = !!nivel;
+    const ahorro = aplica ? r2(sueltas * nivel.pct) : 0;
     const total = r2(conPack + sueltas - ahorro);
-    return { prendas, antes: r2(antes), total, ahorro, aplica, hayPack: conPack > 0 };
+    return { prendas, antes: r2(antes), total, ahorro, aplica, esc: nivel, hayPack: conPack > 0 };
   }
-  const pct = Math.round(descuento * 100);
+  // Aviso según cuántas prendas lleva: lo que ya aplica y cuánto falta para el siguiente escalón.
+  function avisoPromo(t) {
+    const marca = T.marca || "Oso Tees";
+    const sig = siguienteDe(t.prendas);
+    if (!t.esc) return sig ? `Por ${sig.desde} o más prendas, ${marca} te da un precio especial: ${pctTxt(sig)} menos.` : "";
+    const ya = `¡${pctTxt(t.esc)} menos aplicado a tu pedido!`;
+    if (!sig) return `${ya} Por ${t.esc.desde} o más prendas te llevás ${pctTxt(t.esc)} sobre el total.`;
+    const faltan = sig.desde - t.prendas;
+    return faltan === 1
+      ? `${ya} Por la ${sig.desde}.ª prenda o más te llevás ${pctTxt(sig)} sobre el total.`
+      : `${ya} Llevando ${sig.desde} o más prendas te llevás ${pctTxt(sig)} sobre el total.`;
+  }
 
   // Recordar datos del cliente (ficha y carrito)
   const formsDatos = () => [form, $("#carrito-form")];
@@ -395,7 +411,7 @@
     const todo = totales([...carrito, itemActual()]);
     const l = linea(itemActual());
     // Precio de esta prenda: tachado cuando, con lo que ya lleva, aplica el descuento.
-    const unitDesc = todo.aplica && !l.packs ? r2(l.unit * (1 - descuento)) : l.unit;
+    const unitDesc = todo.aplica && !l.packs ? r2(l.unit * (1 - todo.esc.pct)) : l.unit;
     $("#p-precio").innerHTML = tachado(l.unit, unitDesc);
     $("#p-precio").classList.remove("is-bump"); void $("#p-precio").offsetWidth; $("#p-precio").classList.add("is-bump");
     const enCarrito = carrito.reduce((n, it) => n + it.cant, 0);
@@ -403,15 +419,14 @@
       <div><span>${esc(corte?.nombre || "")} · Talla ${esc(estado.talla || "—")}</span><span>${estado.cant} × ${fmt(l.unit)}</span></div>
       ${corte?.pack ? `<div class="pack"><span>${esc(corte.nombre)}: ${corte.pack.cantidad} por ${fmt(corte.pack.precio)}</span><span>${l.packs ? "aplicado" : ""}</span></div>` : ""}
       ${enCarrito ? `<div class="sub"><span>Ya en tu pedido (${enCarrito} prenda${enCarrito === 1 ? "" : "s"})</span><span>${fmt(totales(carrito).antes)}</span></div>` : ""}
-      ${todo.aplica && todo.ahorro ? `<div class="pack"><span>Precio especial · ${pct}% menos</span><span>−${fmt(todo.ahorro)}</span></div>` : ""}
+      ${todo.aplica && todo.ahorro ? `<div class="pack"><span>Precio especial · ${pctTxt(todo.esc)} menos</span><span>−${fmt(todo.ahorro)}</span></div>` : ""}
       <div class="total"><span>Total${enCarrito ? " del pedido" : ""}</span><span>${tachado(r2(todo.antes), todo.total)}</span></div>`;
     const hint = $("#promo-hint");
     hint.hidden = !promoOn;
     if (promoOn) {
       hint.classList.toggle("is-on", todo.aplica);
-      hint.textContent = todo.aplica
-        ? `¡Precio especial aplicado! Por ${minPromo} o más prendas, ${T.marca || "Oso Tees"} te da ${pct ? pct + "% menos" : "un precio especial"}.`
-        : `Por ${minPromo} o más prendas, ${T.marca || "Oso Tees"} te da un precio especial.`;
+      hint.textContent = avisoPromo(todo);
+      hint.hidden = !hint.textContent;
     }
     void esta;
   }
@@ -525,7 +540,8 @@
       </li>`;
     }).join("");
     $("#carrito-totales").innerHTML = `
-      ${t.ahorro ? `<div><span>Precio especial · ${pct}% menos</span><span>−${fmt(t.ahorro)}</span></div>` : `<div class="nota"><span>Sumá otra prenda y obtené ${pct ? pct + "% menos" : "precio especial"}.</span></div>`}
+      ${t.ahorro ? `<div><span>Precio especial · ${pctTxt(t.esc)} menos</span><span>−${fmt(t.ahorro)}</span></div>` : ""}
+      ${avisoPromo(t) ? `<div class="nota"><span>${esc(avisoPromo(t))}</span></div>` : ""}
       <div class="total"><span>Total</span><span>${tachado(t.antes, t.total)}</span></div>`;
     if (bump) { carritoEl.classList.remove("is-bump"); void carritoEl.offsetWidth; carritoEl.classList.add("is-bump"); }
   }
@@ -575,7 +591,7 @@
     lineas.push(
       ``,
       `*Prendas:* ${t.prendas}`,
-      t.ahorro ? `*Precio especial (${pct}% menos):* −${fmt(t.ahorro)}` : null,
+      t.ahorro ? `*Precio especial (${pctTxt(t.esc)} menos):* −${fmt(t.ahorro)}` : null,
       `*Total:* ${fmt(t.total)} (sin envío)`,
       ``,
       `*Nombre:* ${datos.nombre}`,
