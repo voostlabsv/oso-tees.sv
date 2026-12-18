@@ -628,7 +628,6 @@ a.chip { text-decoration: none; display: inline-flex; align-items: center; }
 .slot small { font-size: 12px; opacity: .7; }
 .slot button { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--linea); background: transparent; cursor: pointer; font-size: 12px; }
 .combo-elegir { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(16px, 3vw, 32px); margin-bottom: 28px; padding: clamp(14px, 2.4vw, 22px); border-radius: 14px; border: 1.5px solid var(--verde); scroll-margin-top: 140px; }
-.combo-elegir img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; background: #e3e6e6; }
 .combo-elegir__form { display: grid; gap: 14px; align-content: start; }
 .combo-elegir__form h3 { font-size: clamp(22px, 2.6vw, 30px); margin-top: -8px; }
 #combo-grid .todos__grupo { margin-bottom: clamp(26px, 4vw, 40px); }
@@ -645,7 +644,6 @@ a.chip { text-decoration: none; display: inline-flex; align-items: center; }
   .combo { width: 100%; max-height: 94svh; margin: auto auto 0; border-radius: 20px 20px 0 0; }
   .combo-ofertas { grid-template-columns: 1fr; }
   .combo-elegir { grid-template-columns: 1fr; }
-  .combo-elegir img { max-width: 220px; }
   #combo-grid .todos__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 [data-tema="noche"] .combo, [data-tema="noche"] .combo-estado, [data-tema="noche"] .combo-aviso__box { background: var(--noche); color: var(--crema); }
@@ -670,3 +668,14 @@ a.chip { text-decoration: none; display: inline-flex; align-items: center; }
   .slot img, .slot__vacio { width: 40px; height: 40px; }
   .slot b { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
+/* Galería dentro del combo */
+.ce-gal { position: relative; align-self: start; border-radius: 12px; overflow: hidden; background: #e3e6e6; }
+.ce-gal__track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.ce-gal__track::-webkit-scrollbar { display: none; }
+.ce-gal__track img { flex: 0 0 100%; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; scroll-snap-align: start; }
+.ce-gal__btn { position: absolute; top: 50%; translate: 0 -50%; width: 42px; height: 42px; border-radius: 50%; border: 0; background: rgb(255 251 222 / .92); color: #112C00; font-size: 28px; line-height: 1; cursor: pointer; box-shadow: 0 4px 14px rgb(0 0 0 / .18); display: grid; place-items: center; padding-bottom: 4px; }
+.ce-gal__btn--prev { left: 10px; }
+.ce-gal__btn--next { right: 10px; }
+.ce-gal__btn[hidden] { display: none !important; }
+.ce-gal__tabs { bottom: 12px; }
+@media (max-width: 760px) { .ce-gal { max-width: 320px; width: 100%; } }

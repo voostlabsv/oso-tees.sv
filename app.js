@@ -871,6 +871,32 @@
     if (sel.talla && !permitidas.includes(sel.talla)) sel.talla = null;
     opciones($("#ce-talla"), permitidas.map((t) => ({ id: t, nombre: t })), sel.talla, (id) => { sel.talla = id; $("#ce-error").textContent = ""; });
   }
+  // Galería de la prenda elegida: todas sus fotos (frente, espalda, diseño...) con flechas y pestañas.
+  function pintarGaleriaCombo(m) {
+    const track = $("#ce-track");
+    const fotos = [...(m.fotos || [])];
+    if (m.diseno && !fotos.some((f) => f.src === m.diseno)) fotos.push({ vista: "Diseño", src: m.diseno });
+    track.innerHTML = fotos.map((f) => `<img src="${esc(f.src)}" alt="${esc(m.nombre)}, ${esc(f.vista)}" loading="lazy">`).join("");
+    const vistas = [];
+    fotos.forEach((f, i) => { if (!vistas.some((v) => v.vista === f.vista)) vistas.push({ vista: f.vista, i }); });
+    const tabs = $("#ce-tabs");
+    tabs.hidden = vistas.length < 2;
+    tabs.innerHTML = vistas.map((v, k) => `<button type="button" role="tab" aria-selected="${k === 0}" data-i="${v.i}">${esc(v.vista)}</button>`).join("");
+    const ir = (i) => track.scrollTo({ left: track.clientWidth * Math.max(0, Math.min(fotos.length - 1, i)), behavior: reduce ? "auto" : "smooth" });
+    const actual = () => Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+    tabs.onclick = (e) => { const b = e.target.closest("button"); if (b) ir(+b.dataset.i); };
+    $("#ce-prev").onclick = () => ir(actual() - 1);
+    $("#ce-next").onclick = () => ir(actual() + 1);
+    const marcar = () => {
+      const i = actual();
+      tabs.querySelectorAll("button").forEach((b) => b.setAttribute("aria-selected", b.textContent === fotos[i]?.vista));
+      $("#ce-prev").hidden = i <= 0;
+      $("#ce-next").hidden = i >= fotos.length - 1;
+    };
+    track.onscroll = marcar;
+    track.scrollLeft = 0;
+    marcar();
+  }
   $("#combo-grid").onclick = (e) => {
     const b = e.target.closest(".combo-mini");
     if (!b) return;
@@ -878,7 +904,7 @@
     combo.sel = { mid: m.id, corte: faltantes()[0] || combo.oferta.prendas[0], talla: null, color: null };
     const sel = combo.sel;
     $("#combo-grid").querySelectorAll(".combo-mini").forEach((x) => x.classList.toggle("is-on", x === b));
-    $("#ce-img").src = sm(disenoDe(m));
+    pintarGaleriaCombo(m);
     $("#ce-col").textContent = `Colección ${m.col.nombre}`;
     $("#ce-nombre").textContent = m.nombre;
     $("#ce-error").textContent = "";
